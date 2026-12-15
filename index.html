@@ -1632,6 +1632,28 @@
     }
   }
 
+  // Etiquetas de identificação dos personagens no cenário.
+  function drawCharacterNameTag(ctx, centerX, topY, name, accent = '#fbbf24') {
+    ctx.save();
+    ctx.font = '700 11px Inter, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const width = Math.ceil(ctx.measureText(name).width) + 16;
+    const height = 20;
+    const x = centerX - width / 2;
+    const y = topY - height;
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(x, y, width, height, 6);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#fff7ed';
+    ctx.fillText(name, centerX, y + height / 2 + 0.5);
+    ctx.restore();
+  }
+
   // ==================== 9. PLATFORMER ENGINE ====================
   const Platformer = {
     world: null,
@@ -2302,7 +2324,11 @@
         else if (n.type === 'willan') sp = SpriteEngine.getWillanAndTiko();
         else if (n.type === 'tux') sp = SpriteEngine.getTux();
         else if (n.type === 'jaguax') sp = SpriteEngine.getJaguax();
-        ctx.drawImage(sp, n.x, n.y + 48 - sp.height, sp.width, sp.height);
+        const spriteY = n.y + 48 - sp.height;
+        ctx.drawImage(sp, n.x, spriteY, sp.width, sp.height);
+        const npcNames = { eduard: 'Eduard Farella', willan: 'Willan Belar & Tiko', tux: 'Tux', jaguax: 'Jaguax' };
+        const npcName = npcNames[n.type];
+        if (npcName) drawCharacterNameTag(ctx, n.x + sp.width / 2, spriteY - 5, npcName, n.type === 'jaguax' ? '#f59e0b' : '#38bdf8');
       }
 
       // Inimigos
@@ -2317,6 +2343,7 @@
         const b = this.boss;
         const bsp = this.stage.isJaguax ? SpriteEngine.getJaguax() : SpriteEngine.getGlitch();
         ctx.drawImage(bsp, b.x, b.y, b.w, b.h);
+        drawCharacterNameTag(ctx, b.x + b.w / 2, b.y - 5, this.stage.isJaguax ? 'Jaguax' : 'Glitch', this.stage.isJaguax ? '#f59e0b' : '#c084fc');
         if (b.shielded) {
           ctx.strokeStyle = '#38bdf8';
           ctx.lineWidth = 3;
@@ -2361,6 +2388,7 @@
           ctx.scale(p.dir, 1);
           ctx.drawImage(sp, -sp.width / 2, -sp.height / 2 - 2);
           ctx.restore();
+          drawCharacterNameTag(ctx, p.x + p.w / 2, p.y - 5, 'Sarunai', '#fbbf24');
         }
       }
 
