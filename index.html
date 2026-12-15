@@ -214,20 +214,8 @@
     </div>
   </div>
 
-  <!-- BARRA FIXA DE ATALHOS (DESKTOP) -->
-  <div id="desktopShortcutBar" class="fixed bottom-2 left-1/2 -translate-x-1/2 hidden md:flex items-center gap-3 glass-panel px-4 py-1.5 rounded-full text-xs text-slate-300 pointer-events-auto z-20">
-    <span><span class="keycap">A</span>/<span class="keycap">D</span> Mover</span>
-    <span><span class="keycap">SHIFT</span> Correr</span>
-    <span><span class="keycap">ESPAÇO</span> Pular</span>
-    <span><span class="keycap">J</span> Espada</span>
-    <span><span class="keycap">E</span> Interagir</span>
-    <span><span class="keycap">H</span> Ajuda</span>
-    <button id="closeShortcutBar" type="button" aria-label="Fechar atalhos" title="Ocultar atalhos"
-      class="ml-1 w-6 h-6 rounded-full bg-rose-600/90 hover:bg-rose-500 text-white font-black text-sm flex items-center justify-center transition">×</button>
-  </div>
-
-  <!-- PROMPT DE INTERAÇÃO FLUTUANTE -->
-  <div id="interactPrompt" class="fixed bottom-28 md:bottom-14 left-1/2 -translate-x-1/2 hidden z-20 pointer-events-none">
+  <!-- PROMPT DE INTERAÇÃO FLUTUANTE (EXIBIDO APENAS NA EXPLORAÇÃO) -->
+  <div id="interactPrompt" class="fixed bottom-24 md:bottom-10 left-1/2 -translate-x-1/2 hidden z-20 pointer-events-none">
     <div class="glass-panel border-amber-400/70 px-4 py-2 rounded-full text-sm font-bold text-amber-200 animate-bounce shadow-xl">
       Pressione <span class="bg-amber-400 text-slate-900 px-2 py-0.5 rounded font-mono mx-1">E</span> <span id="interactLabel">Interagir</span>
     </div>
@@ -449,6 +437,7 @@
   const AudioEngine = {
     ctx: null,
     currentTrack: null,
+    desiredTrack: 'title',
     timer: null,
     step: 0,
     tracks: {
@@ -465,12 +454,26 @@
     init() {
       if (!this.ctx) {
         const AC = window.AudioContext || window.webkitAudioContext;
-        if (AC) this.ctx = new AC();
+        if (AC) {
+          try {
+            this.ctx = new AC();
+          } catch (_) {}
+        }
       }
-      if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      if (this.ctx && this.ctx.state === 'suspended') {
+        this.ctx.resume().then(() => {
+          if (this.desiredTrack && (!this.timer || this.currentTrack !== this.desiredTrack)) {
+            this.playMusic(this.desiredTrack);
+          }
+        }).catch(() => {});
+      } else if (this.ctx && this.ctx.state === 'running') {
+        if (this.desiredTrack && (!this.timer || this.currentTrack !== this.desiredTrack)) {
+          this.playMusic(this.desiredTrack);
+        }
+      }
     },
     playTone(freq, dur, type = 'square', vol = 0.2) {
-      if (!this.ctx || vol <= 0.001) return;
+      if (!this.ctx || this.ctx.state !== 'running' || vol <= 0.001) return;
       try {
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
@@ -485,15 +488,23 @@
       } catch (_) {}
     },
     playMusic(trackName) {
-      if (this.currentTrack === trackName) return;
-      this.stopMusic();
-      this.currentTrack = trackName;
-      const track = this.tracks[trackName] || this.tracks.world1;
+      const target = trackName || this.desiredTrack || 'title';
+      this.desiredTrack = target;
+      this.init();
+      if (this.currentTrack === target && this.timer !== null) return;
+      this.stopMusic(false);
+      this.currentTrack = target;
+      const track = this.tracks[target] || this.tracks.world1;
       this.step = 0;
       this.timer = setInterval(() => {
-        if (!this.ctx || this.ctx.state !== 'running') return;
+        if (!this.ctx) return;
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+          return;
+        }
+        if (this.ctx.state !== 'running') return;
         const mv = SaveSystem.data.settings.musicVol;
-        if (mv <= 0.01) return;
+        if (mv <= 0.005) return;
         const note = track.notes[this.step % track.notes.length];
         this.playTone(note, track.tempo / 1100, 'triangle', mv * 0.16);
         if (this.step % 2 === 0) {
@@ -502,15 +513,18 @@
         this.step++;
       }, track.tempo);
     },
-    stopMusic() {
-      if (this.timer) clearInterval(this.timer);
-      this.timer = null;
+    stopMusic(clearDesired = true) {
+      if (this.timer !== null) {
+        clearInterval(this.timer);
+        this.timer = null;
+      }
       this.currentTrack = null;
+      if (clearDesired) this.desiredTrack = null;
     },
     sfx(name) {
       this.init();
       const sv = SaveSystem.data.settings.sfxVol;
-      if (sv <= 0.01) return;
+      if (sv <= 0.005) return;
       switch (name) {
         case 'step': this.playTone(150, 0.03, 'triangle', sv * 0.08); break;
         case 'sprintStep': this.playTone(230, 0.035, 'square', sv * 0.11); break;
@@ -526,8 +540,17 @@
     }
   };
 
-  window.addEventListener('pointerdown', () => AudioEngine.init(), { once: true });
-  window.addEventListener('keydown', () => AudioEngine.init(), { once: true });
+  const unlockAudioOnGesture = () => {
+    AudioEngine.init();
+    if (AudioEngine.ctx && AudioEngine.ctx.state === 'running') {
+      ['pointerdown', 'keydown', 'touchstart', 'click'].forEach((ev) => {
+        window.removeEventListener(ev, unlockAudioOnGesture);
+      });
+    }
+  };
+  ['pointerdown', 'keydown', 'touchstart', 'click'].forEach((ev) => {
+    window.addEventListener(ev, unlockAudioOnGesture, { passive: true });
+  });
 
   // ==================== 3. SPRITE ENGINE (PIXEL ART PROCEDURAL) ====================
   const SpriteEngine = {
@@ -1240,6 +1263,10 @@
     toastTimer = setTimeout(() => t.classList.add('hidden'), 3500);
   }
 
+  function hideInteractPrompt() {
+    $('interactPrompt').classList.add('hidden');
+  }
+
   function drawPortraitOnCanvas(canvasEl, who) {
     const g = canvasEl.getContext('2d');
     g.imageSmoothingEnabled = false;
@@ -1271,6 +1298,7 @@
       this.index = 0;
       this.onComplete = onComplete;
       this.isCutscene = isCutscene;
+      hideInteractPrompt();
       $('dialogueOverlay').classList.remove('hidden');
       $('dialogueOverlay').classList.add('flex');
       $('btnSkipCutscene').classList.toggle('hidden', !isCutscene);
@@ -1309,6 +1337,7 @@
 
   function playIntroCutscene(onDone) {
     GameApp.mode = 'cutscene';
+    hideInteractPrompt();
     AudioEngine.playMusic('title');
     DialogueManager.start([
       { speaker: 'Narrador', portrait: 'eduard', scene: 'peace', text: 'Devlândia era um reino digital paradisíaco, mantido em harmonia pelo Núcleo Front-end.' },
@@ -1324,6 +1353,7 @@
 
   function playEndingCutscene(onDone) {
     GameApp.mode = 'cutscene';
+    hideInteractPrompt();
     AudioEngine.playMusic('victory');
     DialogueManager.start([
       { speaker: 'Narrador', portrait: 'sarunai', scene: 'peace', text: 'Com Glitch derrotado, o Núcleo Front-end brilhou intensamente e reconstruiu toda Devlândia!' },
@@ -1347,6 +1377,7 @@
       this.currentChallenge = challenge;
       this.onSolved = onSolved;
       this.usedHint = false;
+      hideInteractPrompt();
       $('codeChallengeTag').textContent = challenge.tag;
       $('codeChallengeTitle').textContent = challenge.title;
       $('codeChallengeDesc').textContent = challenge.desc;
@@ -1462,7 +1493,7 @@
   });
   window.addEventListener('keyup', (e) => { keys[e.code] = false; });
 
-  // Controles Mobile (incluindo botão de Correr ⚡)
+  // Controles Mobile
   const bindTouch = (id, code, onPress) => {
     const el = $(id);
     if (!el) return;
@@ -1634,7 +1665,7 @@
     }
   }
 
-  // Etiquetas de identificação dos personagens no cenário.
+  // Etiquetas de identificação dos personagens no cenário
   function drawCharacterNameTag(ctx, centerX, topY, name, accent = '#fbbf24') {
     ctx.save();
     ctx.font = '700 11px Inter, sans-serif';
@@ -1654,19 +1685,6 @@
     ctx.fillStyle = '#fff7ed';
     ctx.fillText(name, centerX, y + height / 2 + 0.5);
     ctx.restore();
-  }
-
-  // Permite ocultar a barra fixa de atalhos; a escolha fica salva neste navegador.
-  const shortcutBar = document.getElementById('desktopShortcutBar');
-  const closeShortcutBar = document.getElementById('closeShortcutBar');
-  if (shortcutBar && closeShortcutBar) {
-    try {
-      if (localStorage.getItem('sarunai_hide_shortcuts') === '1') shortcutBar.classList.add('hidden');
-    } catch (_) {}
-    closeShortcutBar.addEventListener('click', () => {
-      shortcutBar.classList.add('hidden');
-      try { localStorage.setItem('sarunai_hide_shortcuts', '1'); } catch (_) {}
-    });
   }
 
   // ==================== 9. PLATFORMER ENGINE ====================
@@ -1707,6 +1725,7 @@
       this.particles = [];
       this.afterimages = [];
       this.projectiles = [];
+      hideInteractPrompt();
 
       const groundY = H - 95;
       this.levelWidth = stageObj.isBoss ? 1400 : 2350;
@@ -1820,7 +1839,6 @@
       $('titleOverlay').classList.add('hidden');
       $('hudOverlay').classList.remove('hidden');
       $('hudOverlay').classList.add('flex');
-      $('desktopShortcutBar').classList.remove('hidden');
       if ('ontouchstart' in window || window.innerWidth < 900) {
         $('mobileControls').classList.remove('hidden');
         $('mobileControls').classList.add('flex');
@@ -1941,6 +1959,7 @@
 
     interact() {
       const p = this.player;
+      if (!p) return;
       if (this.terminal && !this.terminal.restored && Math.abs(p.x - this.terminal.x) < 70) {
         CodeEditor.open(this.stage.challenge, (usedHint) => {
           this.terminal.restored = true;
@@ -1996,6 +2015,7 @@
     },
 
     completeStage() {
+      hideInteractPrompt();
       const stars = 1 + (!this.usedHint ? 1 : 0) + (this.secretFound || this.stage.isBoss ? 1 : 0);
       const prev = SaveSystem.data.completedStages[this.stage.id]?.stars || 0;
       SaveSystem.data.completedStages[this.stage.id] = { stars: Math.max(prev, stars) };
@@ -2029,16 +2049,30 @@
     },
 
     update(dt) {
-      if (DialogueManager.active || !$('codeModal').classList.contains('hidden')) return;
+      if (
+        GameApp.mode !== 'play' ||
+        DialogueManager.active ||
+        !$('codeModal').classList.contains('hidden') ||
+        !$('mapModal').classList.contains('hidden') ||
+        !$('hubModal').classList.contains('hidden') ||
+        !$('genericModal').classList.contains('hidden')
+      ) {
+        hideInteractPrompt();
+        return;
+      }
+
       const p = this.player;
-      if (!p) return;
+      if (!p) {
+        hideInteractPrompt();
+        return;
+      }
 
       // Atualiza plataformas móveis
       this.movingPlatforms.forEach((mp) => {
         mp.y = mp.baseY + Math.sin(GameApp.time * mp.speed) * mp.range;
       });
 
-      // Corrida com SHIFT (esquerdo ou direito)
+      // Corrida com SHIFT
       const wantSprint = !!(keys['ShiftLeft'] || keys['ShiftRight']);
       const movingLeft = !!(keys['ArrowLeft'] || keys['KeyA']);
       const movingRight = !!(keys['ArrowRight'] || keys['KeyD']);
@@ -2051,7 +2085,6 @@
       else if (movingRight) { p.vx = speed; p.dir = 1; p.animTime += dt * (p.sprinting ? 18 : 10); }
       else { p.vx *= 0.72; }
 
-      // Som de passos e poeira/rastro ao correr
       if (p.grounded && isMoving) {
         p.stepTimer -= dt;
         if (p.stepTimer <= 0) {
@@ -2076,7 +2109,7 @@
       p.y += p.vy;
       p.grounded = false;
 
-      // Colisões com plataformas fixas, móveis e pontes reconstruídas
+      // Colisões com plataformas
       const activePlats = [
         ...this.platforms,
         ...this.movingPlatforms,
@@ -2092,7 +2125,7 @@
         }
       }
 
-      // Interação com Caixas Surpresa "?" ao pular nelas (por cima ou por baixo)
+      // Interação com Caixas Surpresa "?"
       this.crates.forEach((c) => {
         if (!c.broken && this.overlap(p, c)) {
           this.breakCrate(c);
@@ -2119,7 +2152,7 @@
         }
       });
 
-      // Animal do vilarejo caminhando
+      // Animal do vilarejo
       if (this.villageAnimal) {
         const va = this.villageAnimal;
         va.x += va.vx;
@@ -2168,7 +2201,7 @@
         this.completeStage();
       }
 
-      // Prompt de interação
+      // Prompt de interação apenas quando houver alvo próximo durante a exploração
       let promptLabel = null;
       if (this.terminal && !this.terminal.restored && Math.abs(p.x - this.terminal.x) < 70) promptLabel = 'Abrir Terminal Front-end';
       else if (this.tutorialSigns.some(s => Math.abs(p.x - s.x) < 60 && Math.abs(p.y - s.y) < 70)) promptLabel = 'Ler Placa Tutorial';
@@ -2180,7 +2213,7 @@
         $('interactLabel').textContent = promptLabel;
         $('interactPrompt').classList.remove('hidden');
       } else {
-        $('interactPrompt').classList.add('hidden');
+        hideInteractPrompt();
       }
 
       // Partículas e rastros
@@ -2462,6 +2495,7 @@
       $('btnCloseControls').addEventListener('click', () => this.closeModal());
     },
     openMap() {
+      hideInteractPrompt();
       $('mapFragments').textContent = SaveSystem.data.fragments;
       const totalStars = Object.values(SaveSystem.data.completedStages).reduce((a, b) => a + (b.stars || 0), 0);
       $('mapStars').textContent = totalStars;
@@ -2631,7 +2665,15 @@
         <h3 class="font-title font-bold text-2xl text-amber-400 mb-4">⚙ Configurações</h3>
         <div class="text-left space-y-4 mb-6">
           <div>
-            <label class="text-xs font-bold text-slate-300 flex justify-between"><span>🎵 Volume da Música</span><span id="lblMusic">${Math.round(s.musicVol * 100)}%</span></label>
+            <label class="text-xs font-bold text-slate-300 flex justify-between items-center mb-1">
+              <span>🎵 Volume da Música</span>
+              <span class="flex items-center gap-2">
+                <span id="lblMusic">${Math.round(s.musicVol * 100)}%</span>
+                <button id="btnMuteMusic" type="button" class="px-2 py-0.5 rounded bg-slate-800 border border-slate-600 text-[11px] text-amber-300 hover:bg-slate-700">
+                  ${s.musicVol <= 0.005 ? '🔇 Ativar' : '🔊 Silenciar'}
+                </button>
+              </span>
+            </label>
             <input id="rngMusic" type="range" min="0" max="1" step="0.05" value="${s.musicVol}" class="w-full accent-amber-400">
           </div>
           <div>
@@ -2642,21 +2684,38 @@
             <input id="chkReduced" type="checkbox" ${s.reducedMotion ? 'checked' : ''} class="w-4 h-4 accent-emerald-400">
             Reduzir efeitos visuais e partículas
           </label>
-          <button id="btnToggleFullscreen" class="btn-game btn-cyan text-xs font-bold py-2 px-4 rounded-xl w-full">⛶ Alternar Tela Cheia</button>
+          <button id="btnSettingsControls" class="btn-game btn-cyan text-xs font-bold py-2 px-4 rounded-xl w-full">🎮 Ver Controles do Jogo</button>
+          <button id="btnToggleFullscreen" class="btn-game text-xs font-bold py-2 px-4 rounded-xl w-full">⛶ Alternar Tela Cheia</button>
         </div>
         <button id="btnSaveSettings" class="btn-game btn-green font-bold px-6 py-2 rounded-xl w-full">Salvar e Fechar</button>
       `);
+      let lastNonZeroMusic = s.musicVol > 0.005 ? s.musicVol : 0.35;
       $('rngMusic').addEventListener('input', (e) => {
-        SaveSystem.data.settings.musicVol = parseFloat(e.target.value);
-        $('lblMusic').textContent = Math.round(e.target.value * 100) + '%';
+        AudioEngine.init();
+        const val = parseFloat(e.target.value);
+        if (val > 0.005) lastNonZeroMusic = val;
+        SaveSystem.data.settings.musicVol = val;
+        $('lblMusic').textContent = Math.round(val * 100) + '%';
+        $('btnMuteMusic').textContent = val <= 0.005 ? '🔇 Ativar' : '🔊 Silenciar';
+      });
+      $('btnMuteMusic').addEventListener('click', () => {
+        AudioEngine.init();
+        const muted = SaveSystem.data.settings.musicVol <= 0.005;
+        const nextVol = muted ? lastNonZeroMusic : 0;
+        SaveSystem.data.settings.musicVol = nextVol;
+        $('rngMusic').value = nextVol;
+        $('lblMusic').textContent = Math.round(nextVol * 100) + '%';
+        $('btnMuteMusic').textContent = nextVol <= 0.005 ? '🔇 Ativar' : '🔊 Silenciar';
       });
       $('rngSfx').addEventListener('input', (e) => {
+        AudioEngine.init();
         SaveSystem.data.settings.sfxVol = parseFloat(e.target.value);
         $('lblSfx').textContent = Math.round(e.target.value * 100) + '%';
       });
       $('chkReduced').addEventListener('change', (e) => {
         SaveSystem.data.settings.reducedMotion = e.target.checked;
       });
+      $('btnSettingsControls').addEventListener('click', () => this.openControls());
       $('btnToggleFullscreen').addEventListener('click', () => {
         if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
         else document.exitFullscreen?.().catch(() => {});
@@ -2668,6 +2727,7 @@
     },
 
     openPause() {
+      hideInteractPrompt();
       this.showModal(`
         <h3 class="font-title font-bold text-2xl text-amber-400 mb-4">⏸ Jogo Pausado</h3>
         <div class="flex flex-col gap-2.5">
@@ -2687,9 +2747,9 @@
       $('btnPauseSettings').addEventListener('click', () => this.openSettings());
       $('btnBackTitle').addEventListener('click', () => {
         this.closeModal();
+        hideInteractPrompt();
         GameApp.mode = 'title';
         $('hudOverlay').classList.add('hidden');
-        $('desktopShortcutBar').classList.add('hidden');
         $('mobileControls').classList.add('hidden');
         $('titleOverlay').classList.remove('hidden');
         this.refreshTitleButtons();
@@ -2755,8 +2815,10 @@
     $('mapModal').classList.remove('flex');
     if (GameApp.mode !== 'play') {
       GameApp.mode = 'title';
+      hideInteractPrompt();
       $('titleOverlay').classList.remove('hidden');
       UI.refreshTitleButtons();
+      AudioEngine.playMusic('title');
     }
   });
   $('btnCloseHub').addEventListener('click', () => {
@@ -2775,8 +2837,10 @@
     GameApp.time += dt;
 
     if (GameApp.mode === 'title') {
+      hideInteractPrompt();
       renderTitleScreen(GameApp.time);
     } else if (GameApp.mode === 'cutscene') {
+      hideInteractPrompt();
       renderCutsceneBackdrop(GameApp.time);
     } else if (GameApp.mode === 'play') {
       Platformer.update(dt);
@@ -2787,6 +2851,8 @@
 
   window.onload = function () {
     UI.refreshTitleButtons();
+    hideInteractPrompt();
+    AudioEngine.playMusic('title');
     requestAnimationFrame(gameLoop);
   };
 })();
