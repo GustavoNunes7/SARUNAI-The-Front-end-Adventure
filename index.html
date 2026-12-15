@@ -215,13 +215,15 @@
   </div>
 
   <!-- BARRA FIXA DE ATALHOS (DESKTOP) -->
-  <div id="desktopShortcutBar" class="fixed bottom-2 left-1/2 -translate-x-1/2 hidden md:flex items-center gap-3 glass-panel px-4 py-1.5 rounded-full text-xs text-slate-300 pointer-events-none z-20">
+  <div id="desktopShortcutBar" class="fixed bottom-2 left-1/2 -translate-x-1/2 hidden md:flex items-center gap-3 glass-panel px-4 py-1.5 rounded-full text-xs text-slate-300 pointer-events-auto z-20">
     <span><span class="keycap">A</span>/<span class="keycap">D</span> Mover</span>
     <span><span class="keycap">SHIFT</span> Correr</span>
     <span><span class="keycap">ESPAÇO</span> Pular</span>
     <span><span class="keycap">J</span> Espada</span>
     <span><span class="keycap">E</span> Interagir</span>
     <span><span class="keycap">H</span> Ajuda</span>
+    <button id="closeShortcutBar" type="button" aria-label="Fechar atalhos" title="Ocultar atalhos"
+      class="ml-1 w-6 h-6 rounded-full bg-rose-600/90 hover:bg-rose-500 text-white font-black text-sm flex items-center justify-center transition">×</button>
   </div>
 
   <!-- PROMPT DE INTERAÇÃO FLUTUANTE -->
@@ -1652,6 +1654,19 @@
     ctx.fillStyle = '#fff7ed';
     ctx.fillText(name, centerX, y + height / 2 + 0.5);
     ctx.restore();
+  }
+
+  // Permite ocultar a barra fixa de atalhos; a escolha fica salva neste navegador.
+  const shortcutBar = document.getElementById('desktopShortcutBar');
+  const closeShortcutBar = document.getElementById('closeShortcutBar');
+  if (shortcutBar && closeShortcutBar) {
+    try {
+      if (localStorage.getItem('sarunai_hide_shortcuts') === '1') shortcutBar.classList.add('hidden');
+    } catch (_) {}
+    closeShortcutBar.addEventListener('click', () => {
+      shortcutBar.classList.add('hidden');
+      try { localStorage.setItem('sarunai_hide_shortcuts', '1'); } catch (_) {}
+    });
   }
 
   // ==================== 9. PLATFORMER ENGINE ====================
