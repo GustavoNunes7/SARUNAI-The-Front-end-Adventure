@@ -1,0 +1,2740 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SARUNAI: The Front-end Adventure</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0b1020;
+      --panel-bg: rgba(15, 23, 42, 0.94);
+      --accent-gold: #fbbf24;
+      --accent-cyan: #38bdf8;
+      --accent-purple: #a855f7;
+      --accent-green: #22c55e;
+    }
+    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      overflow: hidden; background: #070b14;
+      font-family: 'Inter', sans-serif; color: #f8fafc;
+    }
+    .font-pixel { font-family: 'Press Start 2P', monospace; }
+    .font-title { font-family: 'Fredoka', sans-serif; }
+    .font-code { font-family: 'JetBrains Mono', monospace; }
+
+    canvas {
+      display: block;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    /* Botões estilo GBA / Indie */
+    .btn-game {
+      background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+      border: 3px solid #93c5fd;
+      box-shadow: 0 5px 0 #1e3a8a, 0 8px 20px rgba(0,0,0,0.45);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+      cursor: pointer;
+    }
+    .btn-game:hover:not(:disabled) { filter: brightness(1.12); transform: translateY(-1px); }
+    .btn-game:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 2px 0 #1e3a8a; }
+    .btn-game:disabled { opacity: 0.45; cursor: not-allowed; filter: grayscale(0.7); }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+      border: 3px solid #fde68a;
+      box-shadow: 0 5px 0 #92400e, 0 8px 20px rgba(0,0,0,0.45);
+      color: #1e1b4b;
+    }
+    .btn-gold:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 2px 0 #92400e; }
+
+    .btn-green {
+      background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
+      border: 3px solid #86efac;
+      box-shadow: 0 5px 0 #14532d, 0 8px 20px rgba(0,0,0,0.45);
+    }
+    .btn-green:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 2px 0 #14532d; }
+
+    .btn-purple {
+      background: linear-gradient(180deg, #a855f7 0%, #6b21a8 100%);
+      border: 3px solid #d8b4fe;
+      box-shadow: 0 5px 0 #3b0764, 0 8px 20px rgba(0,0,0,0.45);
+    }
+    .btn-purple:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 2px 0 #3b0764; }
+
+    .btn-cyan {
+      background: linear-gradient(180deg, #06b6d4 0%, #0e7490 100%);
+      border: 3px solid #a5f3fc;
+      box-shadow: 0 5px 0 #164e63, 0 8px 20px rgba(0,0,0,0.45);
+    }
+    .btn-cyan:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 2px 0 #164e63; }
+
+    .btn-red {
+      background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
+      border: 3px solid #fca5a5;
+      box-shadow: 0 5px 0 #7f1d1d, 0 8px 20px rgba(0,0,0,0.45);
+    }
+
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.94);
+      border: 2px solid rgba(148, 163, 184, 0.35);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255,255,255,0.12);
+      backdrop-filter: blur(10px);
+    }
+
+    .logo-glow {
+      text-shadow: 0 4px 0 #1e1b4b, 0 8px 0 #0f172a, 0 0 28px rgba(251, 191, 36, 0.65);
+    }
+
+    .keycap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
+      border: 1px solid #64748b;
+      box-shadow: 0 2px 0 #0f172a;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: #fde047;
+    }
+
+    textarea.code-input {
+      user-select: text;
+      -webkit-user-select: text;
+      tab-size: 2;
+      resize: none;
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+    /* Controles Mobile */
+    .touch-btn {
+      background: rgba(15, 23, 42, 0.78);
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      backdrop-filter: blur(4px);
+      touch-action: none;
+    }
+    .touch-btn:active, .touch-btn.active {
+      background: rgba(56, 189, 248, 0.7);
+      border-color: #fde047;
+      transform: scale(0.94);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- CANVAS PRINCIPAL DO JOGO -->
+  <canvas id="gameCanvas" class="w-full h-full"></canvas>
+
+  <!-- ==================== TELA INICIAL ==================== -->
+  <div id="titleOverlay" class="fixed inset-0 flex flex-col items-center justify-between p-4 sm:p-8 pointer-events-none z-20">
+    <div class="text-center mt-2 sm:mt-6 pointer-events-auto">
+      <div class="inline-block px-4 py-1 rounded-full bg-slate-900/75 border border-amber-400/50 text-amber-300 text-xs sm:text-sm font-bold tracking-widest uppercase mb-2 shadow-lg">
+        ✨ Aventura de Plataforma 2D &amp; Front-end ✨
+      </div>
+      <h1 class="font-title font-bold text-4xl sm:text-6xl md:text-7xl text-amber-400 logo-glow tracking-tight leading-none">
+        SARUNAI
+      </h1>
+      <p class="font-pixel text-[10px] sm:text-sm md:text-base text-sky-200 mt-2 drop-shadow-[0_3px_0_#0f172a] tracking-wider">
+        THE FRONT-END ADVENTURE
+      </p>
+    </div>
+
+    <div class="flex flex-wrap gap-2.5 sm:gap-3 mb-4 sm:mb-8 pointer-events-auto w-full max-w-4xl justify-center px-2">
+      <button id="btnNewGame" class="btn-game btn-gold font-title font-bold text-base sm:text-xl px-5 py-3 rounded-2xl">
+        ⚔️ Novo Jogo
+      </button>
+      <button id="btnContinue" class="btn-game btn-green font-title font-bold text-base sm:text-xl px-5 py-3 rounded-2xl">
+        ▶ Continuar
+      </button>
+      <button id="btnTitleControls" class="btn-game btn-cyan font-title font-bold text-base sm:text-lg px-5 py-3 rounded-2xl">
+        🎮 Controles
+      </button>
+      <button id="btnTitleSettings" class="btn-game font-title font-bold text-base sm:text-lg px-5 py-3 rounded-2xl">
+        ⚙ Configurações
+      </button>
+      <button id="btnCredits" class="btn-game btn-purple font-title font-bold text-base sm:text-lg px-5 py-3 rounded-2xl">
+        ★ Créditos
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== HUD DE GAMEPLAY ==================== -->
+  <div id="hudOverlay" class="fixed inset-x-0 top-0 p-2 sm:p-3 hidden justify-between items-start pointer-events-none z-20">
+    <!-- Esquerda: Vida, XP, Moedas, Fase, Selo Correndo -->
+    <div class="flex flex-col gap-1.5 pointer-events-auto">
+      <div class="glass-panel rounded-2xl px-3 py-2 flex items-center gap-3">
+        <canvas id="hudPortrait" width="36" height="36" class="rounded-lg bg-slate-800 border border-amber-400/50"></canvas>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-title font-bold text-amber-300 text-sm sm:text-base">SARUNAI</span>
+            <span id="hudLevelBadge" class="text-[11px] font-bold bg-sky-600/80 px-2 py-0.5 rounded-full">Nv. 1</span>
+            <span id="hudSprintBadge" class="hidden text-[10px] font-bold bg-amber-400 text-slate-950 px-2 py-0.5 rounded-full animate-pulse">⚡ CORRENDO</span>
+          </div>
+          <div id="hudHearts" class="flex gap-1 mt-0.5 text-sm"></div>
+        </div>
+        <div class="border-l border-slate-700 pl-3 flex flex-col text-xs sm:text-sm">
+          <span class="text-amber-300 font-bold">🪙 <span id="hudCoins">0</span></span>
+          <span class="text-sky-300 font-semibold">★ <span id="hudXP">0</span> XP</span>
+        </div>
+      </div>
+      <div id="hudStageInfo" class="glass-panel rounded-xl px-3 py-1 text-xs sm:text-sm font-semibold text-slate-200 inline-flex items-center gap-2 w-fit">
+        <span id="hudStageName">Fase 1-1</span>
+        <span class="text-slate-500">|</span>
+        <span id="hudObjective" class="text-emerald-300">Explore e restaure o terminal</span>
+      </div>
+    </div>
+
+    <!-- Centro: Barra de Vida do Chefe -->
+    <div id="bossHud" class="hidden glass-panel rounded-2xl px-4 py-2 w-56 sm:w-80 text-center">
+      <div id="bossName" class="font-pixel text-[10px] sm:text-xs text-rose-300 mb-1.5">CHEFE</div>
+      <div class="w-full h-3.5 bg-slate-900 rounded-full overflow-hidden border border-rose-500/50">
+        <div id="bossHpBar" class="h-full bg-gradient-to-r from-rose-600 to-amber-400 transition-all duration-200" style="width:100%"></div>
+      </div>
+      <div id="bossStatusText" class="text-[11px] text-amber-200 mt-1 font-semibold">Escudo Ativo! Use o Terminal [E]</div>
+    </div>
+
+    <!-- Direita: Botões Rápidos -->
+    <div class="flex gap-1.5 sm:gap-2 pointer-events-auto">
+      <button id="btnHudControls" title="Guia de Controles (H)" class="glass-panel hover:bg-slate-800 px-2.5 sm:px-3 py-2 rounded-xl text-xs sm:text-sm font-bold text-cyan-300">🎮 Controles</button>
+      <button id="btnHudMap" title="Mapa (M)" class="glass-panel hover:bg-slate-800 px-2.5 sm:px-3 py-2 rounded-xl text-xs sm:text-sm font-bold text-sky-300">🗺 Mapa</button>
+      <button id="btnHudCodex" title="Codex & Loja (I)" class="glass-panel hover:bg-slate-800 px-2.5 sm:px-3 py-2 rounded-xl text-xs sm:text-sm font-bold text-amber-300">📘 Codex</button>
+      <button id="btnHudPause" title="Pausa (Esc)" class="glass-panel hover:bg-slate-800 px-2.5 sm:px-3 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-200">⏸</button>
+    </div>
+  </div>
+
+  <!-- BARRA FIXA DE ATALHOS (DESKTOP) -->
+  <div id="desktopShortcutBar" class="fixed bottom-2 left-1/2 -translate-x-1/2 hidden md:flex items-center gap-3 glass-panel px-4 py-1.5 rounded-full text-xs text-slate-300 pointer-events-none z-20">
+    <span><span class="keycap">A</span>/<span class="keycap">D</span> Mover</span>
+    <span><span class="keycap">SHIFT</span> Correr</span>
+    <span><span class="keycap">ESPAÇO</span> Pular</span>
+    <span><span class="keycap">J</span> Espada</span>
+    <span><span class="keycap">E</span> Interagir</span>
+    <span><span class="keycap">H</span> Ajuda</span>
+  </div>
+
+  <!-- PROMPT DE INTERAÇÃO FLUTUANTE -->
+  <div id="interactPrompt" class="fixed bottom-28 md:bottom-14 left-1/2 -translate-x-1/2 hidden z-20 pointer-events-none">
+    <div class="glass-panel border-amber-400/70 px-4 py-2 rounded-full text-sm font-bold text-amber-200 animate-bounce shadow-xl">
+      Pressione <span class="bg-amber-400 text-slate-900 px-2 py-0.5 rounded font-mono mx-1">E</span> <span id="interactLabel">Interagir</span>
+    </div>
+  </div>
+
+  <!-- CONTROLES MOBILE -->
+  <div id="mobileControls" class="fixed inset-x-0 bottom-3 px-3 sm:px-5 hidden justify-between items-end z-20 pointer-events-none">
+    <div class="flex gap-2 items-center pointer-events-auto">
+      <button id="touchLeft" class="touch-btn w-14 h-14 rounded-2xl text-2xl font-bold text-white flex items-center justify-center">◀</button>
+      <button id="touchRight" class="touch-btn w-14 h-14 rounded-2xl text-2xl font-bold text-white flex items-center justify-center">▶</button>
+      <button id="touchSprint" class="touch-btn px-3 h-12 rounded-2xl text-xs font-bold text-amber-300 flex items-center justify-center">⚡ CORRER</button>
+    </div>
+    <div class="flex gap-2 items-center pointer-events-auto">
+      <button id="touchInteract" class="touch-btn w-13 h-13 px-4 py-3 rounded-2xl text-sm font-bold text-cyan-300 flex items-center justify-center">E</button>
+      <button id="touchAttack" class="touch-btn w-14 h-14 rounded-2xl text-xl font-bold text-rose-300 flex items-center justify-center">⚔</button>
+      <button id="touchJump" class="touch-btn w-16 h-16 rounded-full text-xl font-bold text-emerald-300 flex items-center justify-center">▲</button>
+    </div>
+  </div>
+
+  <!-- ==================== CAIXA DE DIÁLOGO / CUTSCENE ==================== -->
+  <div id="dialogueOverlay" class="fixed inset-x-0 bottom-4 sm:bottom-6 px-3 sm:px-8 hidden justify-center z-30 pointer-events-auto">
+    <div class="glass-panel border-2 border-amber-400/60 rounded-2xl p-4 sm:p-5 w-full max-w-3xl flex flex-col sm:flex-row gap-4 items-center">
+      <div class="flex flex-col items-center shrink-0">
+        <canvas id="dialoguePortrait" width="76" height="76" class="rounded-xl bg-slate-800 border-2 border-sky-400/60 shadow-inner"></canvas>
+        <span id="dialogueSpeaker" class="font-title font-bold text-amber-300 text-sm mt-1 text-center">Sarunai</span>
+      </div>
+      <div class="flex-1 w-full">
+        <p id="dialogueText" class="text-slate-100 text-sm sm:text-base leading-relaxed min-h-[3.5rem]"></p>
+        <div class="flex justify-between items-center mt-3">
+          <button id="btnSkipCutscene" class="text-xs text-slate-400 hover:text-white underline hidden">Pular Cutscene</button>
+          <button id="btnNextDialogue" class="btn-game btn-gold text-sm font-bold px-5 py-1.5 rounded-xl ml-auto">
+            Continuar ▶
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAPA DOS MUNDOS ==================== -->
+  <div id="mapModal" class="fixed inset-0 bg-slate-950/90 hidden items-center justify-center p-3 sm:p-6 z-40">
+    <div class="glass-panel rounded-3xl w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="p-4 sm:p-5 border-b border-slate-700/80 flex flex-wrap justify-between items-center gap-3 bg-slate-900/80">
+        <div>
+          <h2 class="font-title font-bold text-2xl sm:text-3xl text-amber-400">🗺 Mapa de Devlândia</h2>
+          <p class="text-xs sm:text-sm text-slate-300">Restaure os Fragmentos do Núcleo Front-end em cada região</p>
+        </div>
+        <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+          <span class="bg-slate-800 border border-purple-400/40 px-3 py-1 rounded-full text-xs sm:text-sm font-bold text-purple-300">
+            💎 Fragmentos: <span id="mapFragments">0</span>/6
+          </span>
+          <span class="bg-slate-800 border border-amber-400/40 px-3 py-1 rounded-full text-xs sm:text-sm font-bold text-amber-300">
+            ★ Estrelas: <span id="mapStars">0</span>
+          </span>
+          <button id="btnMapShop" class="btn-game btn-purple text-xs sm:text-sm font-bold px-3 py-1.5 rounded-xl">🛍 Loja &amp; Codex</button>
+          <button id="btnCloseMap" class="btn-game text-xs sm:text-sm font-bold px-3 py-1.5 rounded-xl">✕ Voltar</button>
+        </div>
+      </div>
+      <div id="mapGrid" class="p-4 sm:p-6 overflow-y-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </div>
+  </div>
+
+  <!-- ==================== EDITOR DE CÓDIGO FRONT-END (SANDBOX) ==================== -->
+  <div id="codeModal" class="fixed inset-0 bg-slate-950/92 hidden items-center justify-center p-2 sm:p-4 z-50">
+    <div class="glass-panel border-2 border-sky-400/60 rounded-3xl w-full max-w-6xl max-h-[95vh] flex flex-col overflow-hidden">
+      <div class="p-3 sm:p-4 bg-slate-900 border-b border-slate-700 flex flex-wrap justify-between items-center gap-2">
+        <div>
+          <span id="codeChallengeTag" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/40">HTML</span>
+          <h3 id="codeChallengeTitle" class="font-title font-bold text-lg sm:text-xl text-amber-300 mt-0.5">Terminal Corrompido</h3>
+        </div>
+        <div class="flex gap-2">
+          <button id="btnCodeHint" class="bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-xs sm:text-sm font-bold px-3 py-1.5 rounded-xl">💡 Dica</button>
+          <button id="btnCodeReset" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs sm:text-sm font-bold px-3 py-1.5 rounded-xl">↺ Reiniciar</button>
+          <button id="btnCodeClose" class="bg-rose-600/80 hover:bg-rose-500 text-white text-xs sm:text-sm font-bold px-3 py-1.5 rounded-xl">✕</button>
+        </div>
+      </div>
+
+      <div class="px-4 py-2.5 bg-slate-800/80 border-b border-slate-700 text-xs sm:text-sm text-slate-200">
+        <p id="codeChallengeDesc"></p>
+        <p id="codeHintBox" class="hidden mt-1.5 text-amber-300 bg-amber-950/50 border border-amber-500/40 rounded-lg px-3 py-1.5"></p>
+      </div>
+
+      <div class="flex-1 grid grid-cols-1 lg:grid-cols-2 gap-0 overflow-hidden min-h-[320px]">
+        <div class="flex flex-col border-b lg:border-b-0 lg:border-r border-slate-700 bg-[#0d1117]">
+          <div class="flex border-b border-slate-800 bg-slate-900/90">
+            <button id="tabHtml" class="px-4 py-2 text-xs sm:text-sm font-bold border-b-2 border-sky-400 text-sky-300">index.html</button>
+            <button id="tabCss" class="px-4 py-2 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-400 hover:text-white">style.css</button>
+          </div>
+          <textarea id="htmlInput" spellcheck="false" class="code-input flex-1 w-full p-3 bg-[#0d1117] text-emerald-300 font-code text-xs sm:text-sm focus:outline-none min-h-[180px]"></textarea>
+          <textarea id="cssInput" spellcheck="false" class="code-input hidden flex-1 w-full p-3 bg-[#0d1117] text-sky-300 font-code text-xs sm:text-sm focus:outline-none min-h-[180px]"></textarea>
+        </div>
+
+        <div class="flex flex-col bg-slate-900">
+          <div class="px-3 py-2 text-xs font-bold text-slate-400 border-b border-slate-800 flex justify-between items-center">
+            <span>👁 Prévia Visual (Sandbox Isolada)</span>
+            <span id="codePreviewBadge" class="text-emerald-400">Pronto</span>
+          </div>
+          <iframe id="codePreviewFrame" sandbox="allow-same-origin" class="flex-1 w-full bg-white min-h-[180px]"></iframe>
+        </div>
+      </div>
+
+      <div class="p-3 sm:p-4 bg-slate-900 border-t border-slate-700 flex flex-wrap justify-between items-center gap-3">
+        <div id="codeFeedback" class="text-xs sm:text-sm font-semibold text-slate-300 flex-1">
+          Edite o código acima e clique em "Executar e Restaurar" para transformar o cenário!
+        </div>
+        <button id="btnRunCode" class="btn-game btn-green font-title font-bold text-sm sm:text-base px-6 py-2.5 rounded-xl">
+          ⚡ Executar e Restaurar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CODEX, LOJA E CONQUISTAS ==================== -->
+  <div id="hubModal" class="fixed inset-0 bg-slate-950/90 hidden items-center justify-center p-3 sm:p-6 z-40">
+    <div class="glass-panel rounded-3xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="p-4 bg-slate-900 border-b border-slate-700 flex justify-between items-center flex-wrap gap-2">
+        <div class="flex gap-2">
+          <button id="hubTabCodex" class="px-4 py-2 rounded-xl font-bold text-sm bg-sky-600 text-white">📘 Codex Front-end</button>
+          <button id="hubTabShop" class="px-4 py-2 rounded-xl font-bold text-sm bg-slate-800 text-slate-300 hover:text-white">🛍 Loja Cosmética</button>
+          <button id="hubTabAchievements" class="px-4 py-2 rounded-xl font-bold text-sm bg-slate-800 text-slate-300 hover:text-white">🏆 Conquistas</button>
+        </div>
+        <button id="btnCloseHub" class="btn-game text-sm font-bold px-3 py-1.5 rounded-xl">✕</button>
+      </div>
+      <div id="hubContent" class="p-4 sm:p-6 overflow-y-auto flex-1"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL GENÉRICO (CONTROLES, CONFIG, PAUSA, CRÉDITOS) ==================== -->
+  <div id="genericModal" class="fixed inset-0 bg-slate-950/85 hidden items-center justify-center p-4 z-50">
+    <div id="genericModalBox" class="glass-panel rounded-3xl w-full max-w-lg p-6 text-center max-h-[90vh] overflow-y-auto"></div>
+  </div>
+
+  <!-- TOAST DE NOTIFICAÇÃO -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 hidden z-50 glass-panel border-emerald-400/70 px-5 py-2.5 rounded-full text-sm font-bold text-emerald-200 shadow-2xl text-center max-w-[92vw]"></div>
+
+<script>
+/* ============================================================================
+   SARUNAI: THE FRONT-END ADVENTURE — MOTOR COMPLETO
+   ============================================================================ */
+(() => {
+  'use strict';
+
+  // ==================== 1. SAVE SYSTEM ====================
+  const SAVE_KEY = 'sarunai_frontend_adventure_save_v2';
+  const defaultSave = () => ({
+    unlockedWorlds: 1,
+    completedStages: {},
+    coins: 0,
+    xp: 0,
+    level: 1,
+    fragments: 0,
+    ownedSkins: ['classic'],
+    equippedSkin: 'classic',
+    unlockedCodex: ['html-basico'],
+    achievements: [],
+    settings: {
+      musicVol: 0.35,
+      sfxVol: 0.55,
+      reducedMotion: false
+    },
+    introSeen: false,
+    jaguaxAlly: false
+  });
+
+  const SaveSystem = {
+    data: defaultSave(),
+    hasSave() {
+      return !!localStorage.getItem(SAVE_KEY);
+    },
+    load() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          this.data = Object.assign(defaultSave(), parsed);
+          this.data.settings = Object.assign(defaultSave().settings, parsed.settings || {});
+        }
+      } catch (e) {
+        this.data = defaultSave();
+      }
+      return this.data;
+    },
+    save() {
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify(this.data));
+      } catch (_) {}
+    },
+    reset() {
+      this.data = defaultSave();
+      this.save();
+    },
+    addXP(amount) {
+      this.data.xp += amount;
+      const newLevel = Math.floor(this.data.xp / 120) + 1;
+      if (newLevel > this.data.level) {
+        this.data.level = newLevel;
+        showToast(`🎉 Sarunai subiu para o Nível ${newLevel}!`);
+      }
+      this.save();
+    },
+    unlockCodex(id) {
+      if (!this.data.unlockedCodex.includes(id)) {
+        this.data.unlockedCodex.push(id);
+        showToast('📘 Novo conceito adicionado ao Codex!');
+        this.save();
+      }
+    },
+    unlockAchievement(id, title) {
+      if (!this.data.achievements.includes(id)) {
+        this.data.achievements.push(id);
+        showToast(`🏆 Conquista: ${title}`);
+        this.save();
+      }
+    }
+  };
+
+  SaveSystem.load();
+
+  // ==================== 2. AUDIO ENGINE (WEB AUDIO API) ====================
+  const AudioEngine = {
+    ctx: null,
+    currentTrack: null,
+    timer: null,
+    step: 0,
+    tracks: {
+      title: { tempo: 185, notes: [523, 659, 784, 659, 880, 784, 659, 587, 523, 587, 659, 784, 1046, 880, 784, 659] },
+      world1: { tempo: 170, notes: [392, 440, 494, 587, 659, 587, 494, 440, 392, 494, 587, 784, 659, 587, 494, 392] },
+      world2: { tempo: 175, notes: [440, 523, 659, 784, 659, 523, 587, 494, 440, 523, 659, 880, 784, 659, 523, 440] },
+      world3: { tempo: 145, notes: [330, 392, 494, 659, 587, 494, 440, 392, 330, 440, 523, 659, 784, 659, 523, 494] },
+      world4: { tempo: 160, notes: [349, 440, 523, 698, 659, 523, 440, 392, 349, 440, 587, 698, 880, 698, 587, 523] },
+      world5: { tempo: 135, notes: [293, 440, 587, 523, 440, 392, 349, 330, 293, 440, 659, 587, 523, 440, 392, 349] },
+      world6: { tempo: 130, notes: [220, 233, 261, 220, 311, 293, 261, 233, 220, 261, 311, 349, 311, 261, 233, 196] },
+      boss:   { tempo: 115, notes: [196, 233, 261, 293, 311, 293, 261, 233, 196, 293, 349, 392, 349, 311, 293, 233] },
+      victory:{ tempo: 150, notes: [523, 659, 784, 1046, 784, 1046, 1175, 1046] }
+    },
+    init() {
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) this.ctx = new AC();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+    },
+    playTone(freq, dur, type = 'square', vol = 0.2) {
+      if (!this.ctx || vol <= 0.001) return;
+      try {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+        gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start();
+        osc.stop(this.ctx.currentTime + dur);
+      } catch (_) {}
+    },
+    playMusic(trackName) {
+      if (this.currentTrack === trackName) return;
+      this.stopMusic();
+      this.currentTrack = trackName;
+      const track = this.tracks[trackName] || this.tracks.world1;
+      this.step = 0;
+      this.timer = setInterval(() => {
+        if (!this.ctx || this.ctx.state !== 'running') return;
+        const mv = SaveSystem.data.settings.musicVol;
+        if (mv <= 0.01) return;
+        const note = track.notes[this.step % track.notes.length];
+        this.playTone(note, track.tempo / 1100, 'triangle', mv * 0.16);
+        if (this.step % 2 === 0) {
+          this.playTone(note / 2, track.tempo / 900, 'square', mv * 0.07);
+        }
+        this.step++;
+      }, track.tempo);
+    },
+    stopMusic() {
+      if (this.timer) clearInterval(this.timer);
+      this.timer = null;
+      this.currentTrack = null;
+    },
+    sfx(name) {
+      this.init();
+      const sv = SaveSystem.data.settings.sfxVol;
+      if (sv <= 0.01) return;
+      switch (name) {
+        case 'step': this.playTone(150, 0.03, 'triangle', sv * 0.08); break;
+        case 'sprintStep': this.playTone(230, 0.035, 'square', sv * 0.11); break;
+        case 'jump': this.playTone(320, 0.12, 'square', sv * 0.2); setTimeout(() => this.playTone(520, 0.1, 'square', sv * 0.18), 55); break;
+        case 'slash': this.playTone(620, 0.07, 'sawtooth', sv * 0.22); setTimeout(() => this.playTone(280, 0.08, 'sawtooth', sv * 0.16), 45); break;
+        case 'coin': this.playTone(987, 0.07, 'square', sv * 0.2); setTimeout(() => this.playTone(1318, 0.14, 'square', sv * 0.22), 60); break;
+        case 'crate': this.playTone(180, 0.1, 'sawtooth', sv * 0.25); setTimeout(() => this.playTone(110, 0.12, 'square', sv * 0.2), 50); break;
+        case 'hurt': this.playTone(170, 0.18, 'sawtooth', sv * 0.28); setTimeout(() => this.playTone(120, 0.2, 'sawtooth', sv * 0.22), 90); break;
+        case 'success': [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => this.playTone(f, 0.14, 'square', sv * 0.2), i * 75)); break;
+        case 'error': this.playTone(220, 0.15, 'sawtooth', sv * 0.22); setTimeout(() => this.playTone(165, 0.22, 'sawtooth', sv * 0.22), 120); break;
+        case 'victory': [523, 659, 784, 1046, 1318].forEach((f, i) => setTimeout(() => this.playTone(f, 0.2, 'triangle', sv * 0.26), i * 100)); break;
+      }
+    }
+  };
+
+  window.addEventListener('pointerdown', () => AudioEngine.init(), { once: true });
+  window.addEventListener('keydown', () => AudioEngine.init(), { once: true });
+
+  // ==================== 3. SPRITE ENGINE (PIXEL ART PROCEDURAL) ====================
+  const SpriteEngine = {
+    cache: {},
+    createPixelSprite(key, grid, palette, scale = 3) {
+      if (this.cache[key]) return this.cache[key];
+      const h = grid.length;
+      const w = grid[0].length;
+      const c = document.createElement('canvas');
+      c.width = w * scale;
+      c.height = h * scale;
+      const g = c.getContext('2d');
+      g.imageSmoothingEnabled = false;
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const ch = grid[y][x];
+          if (ch !== '.' && palette[ch]) {
+            g.fillStyle = palette[ch];
+            g.fillRect(x * scale, y * scale, scale, scale);
+          }
+        }
+      }
+      this.cache[key] = c;
+      return c;
+    },
+
+    getSarunai(state = 'idle', skin = 'classic') {
+      const skinPalettes = {
+        classic: { C: '#2563eb', S: '#fbbf24', W: '#38bdf8' },
+        ruby:    { C: '#dc2626', S: '#fde047', W: '#fb7185' },
+        cyber:   { C: '#0f172a', S: '#22d3ee', W: '#a855f7' },
+        royal:   { C: '#7c3aed', S: '#fbbf24', W: '#facc15' }
+      };
+      const sp = skinPalettes[skin] || skinPalettes.classic;
+      const pal = {
+        'K': '#1e293b', 'G': '#64748b', 'L': '#cbd5e1', 'P': '#f472b6',
+        'E': '#0f172a', 'H': '#ffffff', 'C': sp.C, 'S': sp.S,
+        'B': '#78350f', 'W': sp.W, 'T': '#fca5a5'
+      };
+
+      const idleGrid = [
+        '..KK......KK....',
+        '.KPKK....KKPK...',
+        '.KGGGGKKGGGGK...',
+        '..KGGLLLLGGK....',
+        '..KGLEHLEHGK....',
+        '..KGLLPPLLGK....',
+        '...KSSSSSSK.....',
+        '..KKCCCCCCKK....',
+        '.TKGCCCCCCGKWW..',
+        'TTK.CCCCCC.KWW..',
+        'T...KSSSSK..K...',
+        '....KCCCCK......',
+        '....KG..GK......',
+        '...KBB..BBK.....',
+        '...KKK..KKK.....',
+        '................'
+      ];
+
+      const runGrid = [
+        '...KK......KK...',
+        '..KPKK....KKPK..',
+        '..KGGGGKKGGGGK..',
+        '...KGGLLLLGGK...',
+        '...KGLEHLEHGK...',
+        '...KGLLPPLLGK...',
+        '...KSSSSSSK.....',
+        '..KKCCCCCCKK....',
+        'TTKGCCCCCCGKWW..',
+        '.TK.CCCCCC.K....',
+        '....KSSSSK......',
+        '...KCC..CCK.....',
+        '..KBB....GGK....',
+        '..KKK.....BBK...',
+        '..........KKK...',
+        '................'
+      ];
+
+      const sprintGrid = [
+        '....KK......KK..',
+        '...KPKK....KKPK.',
+        '...KGGGGKKGGGGK.',
+        '....KGGLLLLGGK..',
+        '....KGLEHLEHGK..',
+        '....KGLLPPLLGK..',
+        '....KSSSSSSK....',
+        '.TTKKCCCCCCKK...',
+        'TTKGCCCCCCGKWW..',
+        '...KCCCCCC.KWW..',
+        '....KSSSSK......',
+        '..KKCC..CCKK....',
+        '.KBB......GGK...',
+        '.KKK.......BBK..',
+        '...........KKK..',
+        '................'
+      ];
+
+      const atkGrid = [
+        '..KK......KK....',
+        '.KPKK....KKPK...',
+        '.KGGGGKKGGGGK...',
+        '..KGGLLLLGGK....',
+        '..KGLEHLEHGK....',
+        '..KGLLPPLLGK....',
+        '...KSSSSSSK.WWWW',
+        '..KKCCCCCCKWWWWW',
+        '.TKGCCCCCCKSWWWW',
+        'TTK.CCCCCC.K....',
+        '....KSSSSK......',
+        '....KCCCCK......',
+        '...KGG..GGK.....',
+        '..KBB....BBK....',
+        '..KKK....KKK....',
+        '................'
+      ];
+
+      const grid = state === 'attack' ? atkGrid : (state === 'sprint' ? sprintGrid : (state === 'run' ? runGrid : idleGrid));
+      return this.createPixelSprite(`sarunai_${state}_${skin}`, grid, pal, 3);
+    },
+
+    // Eduard Farella (Raposa Mentora - óculos retangulares escuros e blazer cinza)
+    getEduard() {
+      const pal = {
+        'K': '#1e293b', 'H': '#271c19', 'O': '#ea580c', 'W': '#fff7ed',
+        'G': '#0f172a', 'L': '#93c5fd', 'B': '#94a3b8', 'D': '#64748b',
+        'S': '#ffffff', 'P': '#334155'
+      };
+      const grid = [
+        '..KK.HHHH.KK....',
+        '.KOOHHHHHHOOK...',
+        '.KOOOOOOOOOOK...',
+        '..KGGGGGGGGK....',
+        '..KGLGKKGLGK....',
+        '..KOWWWWWWO K...'.replace(' ', ''),
+        '...KOWKKWOK.....',
+        '..KKBBBBBBKK....',
+        '.KBBBSWWBSBBK...',
+        '.KBDBSWSBSDBK...',
+        '.KBDBSSSSBDBK...',
+        '..KBBBBBBBBK....',
+        '...KPP..PPK.....',
+        '...KPP..PPK.....',
+        '..KKKK..KKKK....',
+        '................'
+      ];
+      return this.createPixelSprite('eduard_fox', grid, pal, 3);
+    },
+
+    // Willan Belar (Castor Inventor de barba cheia escura) + Tiko (Tartaruga SEMPRE ao lado!)
+    getWillanAndTiko() {
+      const pal = {
+        'K': '#0f172a', 'H': '#1c1917', 'B': '#78350f', 'L': '#b45309',
+        'D': '#292524', 'W': '#ffffff', 'J': '#1e293b', 'T': '#fbbf24',
+        'G': '#16a34a', 'S': '#15803d', 'Y': '#86efac'
+      };
+      const grid = [
+        '..KHHHHHHK..............',
+        '.KHHHHHHHHK.............',
+        '.KBBBBBBBBK.............',
+        '.KBKWBKBWBK.............',
+        '.KBLLLLLLBK.............',
+        '.KDDDDDDDDK.............',
+        '..KDDDDDDK..............',
+        '.KKJJWWJJKK.............',
+        'KJJJJWWJJJJK............',
+        'KJJJTTTTJJJK....KKKK....',
+        'KJJJJJJJJJJK...KSSYSSK..',
+        '.KJJJJJJJJK...KGSYSSSGK.',
+        '..KJJ..JJK....KGGSSSGGK.',
+        '..KKK..KKK.....KG..GK...',
+        '...............KK..KK...',
+        '........................'
+      ];
+      return this.createPixelSprite('willan_tiko', grid, pal, 3);
+    },
+
+    getTux() {
+      const pal = { 'K': '#0f172a', 'W': '#f8fafc', 'Y': '#f59e0b', 'C': '#38bdf8' };
+      const grid = [
+        '....KKKKKK......',
+        '...KKKKKKKK.....',
+        '..KKWWKKWWKK....',
+        '..KKWKKKKWKK....',
+        '...KKYYYYKK.....',
+        '...KWWWWWWK.....',
+        '..KKWWCCWWKK....',
+        '.KKKWWWWWWKKK...',
+        '.KKKWWWWWWKKK...',
+        '..KKWWWWWWKK....',
+        '...KWWWWWWK.....',
+        '...KKK..KKK.....',
+        '..YYYY..YYYY....',
+        '................'
+      ];
+      return this.createPixelSprite('tux_ally', grid, pal, 3);
+    },
+
+    getJaguax() {
+      const pal = { 'K': '#111827', 'O': '#f59e0b', 'Y': '#fde047', 'G': '#22c55e', 'R': '#dc2626', 'W': '#fef3c7' };
+      const grid = [
+        '.KK........KK...',
+        'KOOKKKKKKKKOOK..',
+        'KOOKOOOOOOKOOK..',
+        '.KOGGOOKOGGOK...',
+        '.KOOWWWWWWOOK...',
+        '..KOOOKKOOOK....',
+        '.KKORRRRRROKK...',
+        'KOOKOOOOOOKOOK..',
+        'KOOOKOOOOOKOOOK.',
+        '.KOOKYYYYKOOK...',
+        '..KOOOOOOOOOK...',
+        '..KOO....OOK....',
+        '.KKOK....KOKK...',
+        '.KKKK....KKKK...'
+      ];
+      return this.createPixelSprite('jaguax_boss', grid, pal, 3.5);
+    },
+
+    getGlitch() {
+      const pal = { 'K': '#09050f', 'P': '#581c87', 'M': '#e879f9', 'C': '#22d3ee', 'V': '#a855f7' };
+      const grid = [
+        '..C..KKKKKK..M..',
+        '....KPPPPPPK....',
+        '..MKPPPPPPPPKM..',
+        '..KPPVVVVVVPPK..',
+        '..KPVMMKKMMVPK..',
+        '..KPPVVVVVVPPK..',
+        '.CKPPPPPPPPPPKC.',
+        '..KPPKVVVVKPPK..',
+        '...KPKPPPPKPK...',
+        '..M.KPP..PPK.C..',
+        '....KP....PK....',
+        '...C........M...'
+      ];
+      return this.createPixelSprite('glitch_villain', grid, pal, 4);
+    },
+
+    getBugEnemy() {
+      const pal = { 'K': '#1e1b4b', 'P': '#9333ea', 'M': '#f43f5e', 'C': '#22d3ee' };
+      const grid = [
+        '..K......K..',
+        '...K....K...',
+        '..KKKKKKKK..',
+        '.KPPPPPPPPK.',
+        'KPPMPPPPMKPK',
+        'KPPPPPPPPPPK',
+        '.KKCCCCCCKK.',
+        '..K..KK..K..'
+      ];
+      return this.createPixelSprite('bug_enemy', grid, pal, 3);
+    },
+
+    getNPC(type = 'rabbit') {
+      const palettes = {
+        rabbit:   { 'K': '#1e293b', 'B': '#f1f5f9', 'P': '#f472b6', 'C': '#10b981' },
+        dog:      { 'K': '#1e293b', 'B': '#d97706', 'P': '#78350f', 'C': '#3b82f6' },
+        cat:      { 'K': '#1e293b', 'B': '#fb923c', 'P': '#fef08a', 'C': '#a855f7' },
+        squirrel: { 'K': '#1e293b', 'B': '#b45309', 'P': '#fde68a', 'C': '#ef4444' }
+      };
+      const pal = palettes[type] || palettes.rabbit;
+      const grid = [
+        '..KK..KK....',
+        '.KPBKKBPK...',
+        '..KBBBBK....',
+        '..KBKKBK....',
+        '..KBBBBK....',
+        '.KKCCCCKK...',
+        '.KCCCCCCK...',
+        '..KCCCCK....',
+        '..KB..BK....',
+        '..KK..KK....'
+      ];
+      return this.createPixelSprite(`npc_${type}`, grid, pal, 3);
+    }
+  };
+
+  // ==================== 4. CODEX, LOJA E CAMPANHA ====================
+  const CODEX_DATA = [
+    {
+      id: 'html-basico',
+      title: 'Estrutura HTML & Semântica',
+      category: 'Mundo 1 — HTML',
+      summary: 'Define o esqueleto e o significado de cada parte de uma página web.',
+      explanation: 'HTML (HyperText Markup Language) usa tags como <h1>, <p>, <a>, <ul>, <header>, <main> e <footer> para estruturar o conteúdo de forma organizada e acessível.',
+      usage: 'Construir títulos, parágrafos, links (<a>), listas (<ul>, <li>) e áreas semânticas.',
+      example: '<header>\n  <h1>Devlândia</h1>\n</header>\n<main>\n  <p>Bem-vindo!</p>\n</main>',
+      mistakes: 'Esquecer de fechar tags (ex: abrir <h1> e não fechar </h1>) ou usar <div> para tudo.'
+    },
+    {
+      id: 'css-cores-box',
+      title: 'CSS: Cores, Tipografia e Box Model',
+      category: 'Mundo 2 — CSS',
+      summary: 'Controla cores, fontes, espaçamentos internos (padding), bordas e margens.',
+      explanation: 'CSS estiliza o HTML. Todo elemento é uma caixa com conteúdo, padding (espaço interno), border (borda) e margin (espaço externo).',
+      usage: 'Dar vida, contraste, identidade visual e espaçamento confortável aos elementos.',
+      example: '.jardim {\n  background-color: #22c55e;\n  color: white;\n  padding: 16px;\n  border-radius: 8px;\n}',
+      mistakes: 'Confundir margin (fora da borda) com padding (dentro da borda) ou esquecer o ponto-e-vírgula.'
+    },
+    {
+      id: 'flexbox-grid',
+      title: 'Flexbox & CSS Grid',
+      category: 'Mundo 3 — Layouts',
+      summary: 'Sistemas modernos para alinhar elementos em 1 dimensão (Flexbox) ou 2 dimensões (Grid).',
+      explanation: 'display: flex alinha itens em linha ou coluna com justify-content e align-items. display: grid cria grades com grid-template-columns.',
+      usage: 'Criar barras de navegação, galerias, cards alinhados e layouts complexos.',
+      example: '.ponte {\n  display: flex;\n  justify-content: space-between;\n  gap: 12px;\n}\n.praca {\n  display: grid;\n  grid-template-columns: repeat(3, 1fr);\n}',
+      mistakes: 'Aplicar justify-content sem definir display: flex ou esquecer o gap.'
+    },
+    {
+      id: 'responsivo-anim',
+      title: 'Responsividade, Transitions e Animations',
+      category: 'Mundo 4 — Adaptável',
+      summary: 'Faz o site se adaptar a qualquer tela e ganhar movimento suave.',
+      explanation: 'Media queries (@media) ajustam o layout por largura de tela. transition suaviza mudanças e @keyframes cria animações contínuas.',
+      usage: 'Garantir boa experiência em celulares/desktops e dar feedback visual fluido.',
+      example: '.bloco {\n  transition: transform 0.3s ease;\n}\n@media (max-width: 600px) {\n  .ponte { width: 100%; }\n}',
+      mistakes: 'Usar larguras fixas gigantes em pixels que causam rolagem horizontal no celular.'
+    },
+    {
+      id: 'bootstrap-tailwind',
+      title: 'Bootstrap & Tailwind CSS',
+      category: 'Mundo 5 — Frameworks',
+      summary: 'Ferramentas que aceleram a criação de interfaces modernas.',
+      explanation: 'Bootstrap oferece componentes prontos e sistema de grid (container, row, col). Tailwind usa classes utilitárias diretas no HTML (flex, p-4, bg-blue-500).',
+      usage: 'Prototipar e construir sistemas profissionais com rapidez e consistência.',
+      example: '<!-- Bootstrap -->\n<div class="row"><div class="col">Ponte</div></div>\n<!-- Tailwind -->\n<div class="flex gap-4 p-4 bg-sky-500"></div>',
+      mistakes: 'Misturar classes sem entender o CSS que existe por trás delas.'
+    }
+  ];
+
+  const SHOP_ITEMS = [
+    { id: 'classic', name: 'Sarunai Aventureiro', desc: 'Visual clássico azul e dourado de Devlândia.', price: 0, color: '#2563eb' },
+    { id: 'ruby', name: 'Capa Rubi da Vila', desc: 'Túnica vermelha vibrante com espada rosada.', price: 30, color: '#dc2626' },
+    { id: 'cyber', name: 'Armadura Cyber-Grid', desc: 'Visual futurista escuro com espada neon roxa.', price: 60, color: '#0f172a' },
+    { id: 'royal', name: 'Guardião Real do Núcleo', desc: 'Manto púrpura real com lâmina dourada.', price: 100, color: '#7c3aed' }
+  ];
+
+  const WORLDS = [
+    {
+      id: 1,
+      name: 'Mundo 1: Vila dos Elementos',
+      theme: 'HTML & Semântica',
+      music: 'world1',
+      sky: ['#38bdf8', '#bae6fd'],
+      groundColor: '#16a34a',
+      dirtColor: '#78350f',
+      codex: 'html-basico',
+      stages: [
+        {
+          id: '1-1', name: '1-1 Caminho da Estrutura', npc: 'eduard', villageAnimal: 'rabbit',
+          npcDialogue: [
+            { speaker: 'Eduard Farella', portrait: 'eduard', text: 'Olá, Sarunai! Glitch corrompeu as placas e a ponte da Vila dos Elementos.' },
+            { speaker: 'Eduard Farella', portrait: 'eduard', text: 'Segure SHIFT para correr rápido, quebre as caixas "?" com a espada [J] ou pulando nelas, e use o terminal [E]!' }
+          ],
+          tutorialSigns: [
+            { x: 140, title: 'Controles & Corrida', text: 'Use A/D ou Setas para andar. Segure SHIFT para CORRER mais rápido e pular mais longe! Pressione H para ver todos os controles.' },
+            { x: 330, title: 'Caixas Surpresa (?)', text: 'Bata com a espada [J] ou pule por cima/baixo nas caixas com "?" para ganhar +5 Moedas e XP!' }
+          ],
+          easterEgg: 'Placa da Vila: "Construído com apoio da Academia SENAI & TechCampus!"',
+          challenge: {
+            tag: 'HTML Básico',
+            title: 'Reconstruir a Ponte da Vila',
+            desc: 'A ponte caiu porque o documento perdeu sua estrutura! Crie um título <h1> com o texto "Devlândia" e um parágrafo <p> descrevendo a vila.',
+            hint: 'Escreva <h1>Devlândia</h1> e logo abaixo <p>Vila restaurada!</p> na aba index.html.',
+            html: '<!-- Reconstrua a estrutura da placa -->\n<div class="placa">\n  \n</div>',
+            css: '.placa { font-family: sans-serif; padding: 16px; background: #fef3c7; border: 3px solid #d97706; border-radius: 12px; color: #78350f; }',
+            validate(doc) {
+              const h1 = doc.querySelector('h1');
+              const p = doc.querySelector('p');
+              if (!h1 || h1.textContent.trim().length < 2) return { ok: false, msg: 'Falta uma tag <h1> com texto dentro!' };
+              if (!p || p.textContent.trim().length < 2) return { ok: false, msg: 'Adicione também uma tag <p> com um parágrafo.' };
+              return { ok: true, msg: 'Estrutura HTML restaurada! A ponte foi reconstruída!' };
+            }
+          }
+        },
+        {
+          id: '1-2', name: '1-2 Ponte dos Links & Listas', npc: 'eduard', villageAnimal: 'dog',
+          npcDialogue: [
+            { speaker: 'Eduard Farella', portrait: 'eduard', text: 'Excelente! Agora precisamos reconectar os caminhos da Biblioteca com links <a> e listas <ul>.' }
+          ],
+          challenge: {
+            tag: 'Links & Listas',
+            title: 'Reconectar a Biblioteca Perdida',
+            desc: 'Crie uma lista não ordenada <ul> com pelo menos dois itens <li>, e um link <a href="#portal">Ir ao Portal</a>.',
+            hint: 'Adicione <ul><li>HTML</li><li>CSS</li></ul> e <a href="#portal">Portal</a>.',
+            html: '<nav class="biblioteca">\n  <!-- Adicione <ul> com <li> e um link <a> -->\n</nav>',
+            css: '.biblioteca { font-family: sans-serif; background: #e0f2fe; padding: 14px; border-radius: 10px; } a { color: #0284c7; font-weight: bold; }',
+            validate(doc) {
+              const items = doc.querySelectorAll('ul li');
+              const link = doc.querySelector('a[href]');
+              if (items.length < 2) return { ok: false, msg: 'Crie uma lista <ul> com pelo menos 2 elementos <li>.' };
+              if (!link) return { ok: false, msg: 'Adicione um link <a href="..."> para conectar o caminho!' };
+              return { ok: true, msg: 'Links e listas restaurados! A ponte surgiu!' };
+            }
+          }
+        },
+        {
+          id: '1-3', name: '1-3 Guardião da Estrutura', isBoss: true, bossName: 'GUARDIÃO DA ESTRUTURA',
+          npc: 'eduard',
+          npcDialogue: [
+            { speaker: 'Eduard Farella', portrait: 'eduard', text: 'Cuidado! O Guardião da Estrutura foi corrompido! Use o Terminal Semântico [E] para quebrar o escudo dele e ataque com [J]!' }
+          ],
+          challenge: {
+            tag: 'HTML Semântico',
+            title: 'Quebrar Escudo do Guardião',
+            desc: 'Organize o templo usando tags semânticas: adicione <header>, <main> e <footer> dentro do documento.',
+            hint: 'Escreva <header>Topo</header>, <main>Conteúdo</main> e <footer>Base</footer>.',
+            html: '<!-- Adicione header, main e footer -->\n',
+            css: 'header, main, footer { padding: 10px; margin: 6px; border-radius: 8px; font-family: sans-serif; font-weight: bold; } header { background:#bae6fd; } main { background:#bbf7d0; } footer { background:#fde68a; }',
+            validate(doc) {
+              if (!doc.querySelector('header')) return { ok: false, msg: 'Falta a tag semântica <header>!' };
+              if (!doc.querySelector('main')) return { ok: false, msg: 'Falta a tag semântica <main>!' };
+              if (!doc.querySelector('footer')) return { ok: false, msg: 'Falta a tag semântica <footer>!' };
+              return { ok: true, msg: 'Semântica perfeita! O escudo do Guardião foi quebrado!' };
+            }
+          }
+        }
+      ]
+    },
+    {
+      id: 2,
+      name: 'Mundo 2: Castelo das Cores',
+      theme: 'CSS, Cores & Box Model',
+      music: 'world2',
+      sky: ['#818cf8', '#e0e7ff'],
+      groundColor: '#a855f7',
+      dirtColor: '#3b0764',
+      codex: 'css-cores-box',
+      stages: [
+        {
+          id: '2-1', name: '2-1 Jardim sem Cores', grayscaleUntilSolved: true, npc: 'willan', villageAnimal: 'cat',
+          npcDialogue: [
+            { speaker: 'Willan Belar & Tiko', portrait: 'willan', text: 'Willan: Glitch drenou todas as cores do jardim! Eu e o Tiko ajustamos este terminal CSS para você.' },
+            { speaker: 'Willan Belar & Tiko', portrait: 'willan', text: 'Tiko: *acena animadamente* Devolva a cor verde e o espaçamento interno ao jardim!' }
+          ],
+          easterEgg: 'Estátua do Jardim: "Desafio inspirado nos quizzes épicos do Blooket!"',
+          challenge: {
+            tag: 'CSS & Box Model',
+            title: 'Restaurar as Cores do Jardim',
+            desc: 'Na aba style.css, defina background-color (diferente de cinza/branco) e padding de pelo menos 16px na classe .jardim.',
+            hint: 'Em style.css, dentro de .jardim { ... }, coloque background-color: #22c55e; e padding: 20px;',
+            html: '<div class="jardim">\n  <h2>Jardim Real de Devlândia</h2>\n  <p>As flores aguardam suas cores!</p>\n</div>',
+            css: '.jardim {\n  color: white;\n  border-radius: 12px;\n  /* Adicione background-color e padding abaixo */\n  \n}',
+            validate(doc, win) {
+              const el = doc.querySelector('.jardim');
+              if (!el) return { ok: false, msg: 'Elemento .jardim não encontrado.' };
+              const st = win.getComputedStyle(el);
+              if (st.backgroundColor === 'rgba(0, 0, 0, 0)' || st.backgroundColor === 'rgb(255, 255, 255)') {
+                return { ok: false, msg: 'Defina uma cor em background-color para .jardim!' };
+              }
+              const pad = parseFloat(st.paddingTop) || 0;
+              if (pad < 12) return { ok: false, msg: 'Defina um padding de pelo menos 12px (ex: padding: 20px;).' };
+              return { ok: true, msg: 'As cores voltaram ao Castelo e a ponte mágica apareceu!' };
+            }
+          }
+        },
+        {
+          id: '2-2', name: '2-2 Salão dos Formulários', npc: 'willan', villageAnimal: 'squirrel',
+          npcDialogue: [
+            { speaker: 'Willan Belar & Tiko', portrait: 'willan', text: 'Willan: A porta do salão exige um formulário funcional com <input> e <button>!' }
+          ],
+          challenge: {
+            tag: 'Formulários HTML/CSS',
+            title: 'Mecanismo de Acesso',
+            desc: 'Dentro de <form class="acesso">, adicione um <input type="text"> e um <button type="submit">Entrar</button>.',
+            hint: '<form class="acesso"><input type="text" placeholder="Senha"><button type="submit">Entrar</button></form>',
+            html: '<form class="acesso">\n  <!-- Adicione input e button -->\n</form>',
+            css: '.acesso { display: flex; gap: 8px; padding: 16px; background: #ede9fe; border-radius: 10px; } input { padding: 8px; border-radius: 6px; border: 1px solid #7c3aed; } button { background: #7c3aed; color: white; border: none; padding: 8px 16px; border-radius: 6px; font-weight: bold; }',
+            validate(doc) {
+              if (!doc.querySelector('form input')) return { ok: false, msg: 'Adicione um campo <input> dentro do <form>!' };
+              if (!doc.querySelector('form button')) return { ok: false, msg: 'Adicione um <button> dentro do <form>!' };
+              return { ok: true, msg: 'Formulário ativado! A passagem se abriu!' };
+            }
+          }
+        },
+        {
+          id: '2-3', name: '2-3 Feiticeiro das Aparências', isBoss: true, bossName: 'FEITICEIRO DAS APARÊNCIAS',
+          npc: 'willan',
+          npcDialogue: [
+            { speaker: 'Willan Belar & Tiko', portrait: 'willan', text: 'Willan: O Feiticeiro embaralhou o Box Model da arena! Corrija o alinhamento e a borda no terminal!' }
+          ],
+          challenge: {
+            tag: 'Tipografia & Bordas',
+            title: 'Anular Magia do Feiticeiro',
+            desc: 'Na aba style.css, centralize o texto (.escudo) com text-align: center e adicione uma border visível (ex: border: 4px solid gold;).',
+            hint: 'Dentro de .escudo { text-align: center; border: 4px solid #fbbf24; }',
+            html: '<div class="escudo">RUNA DE PROTEÇÃO</div>',
+            css: '.escudo {\n  padding: 20px;\n  background: #312e81;\n  color: #fde047;\n  font-weight: bold;\n  /* Adicione text-align e border */\n  \n}',
+            validate(doc, win) {
+              const el = doc.querySelector('.escudo');
+              const st = win.getComputedStyle(el);
+              if (st.textAlign !== 'center') return { ok: false, msg: 'Centralize o texto usando text-align: center;' };
+              if (parseFloat(st.borderTopWidth) < 2) return { ok: false, msg: 'Adicione uma borda visível (ex: border: 4px solid gold;).' };
+              return { ok: true, msg: 'Runa restaurada! O Feiticeiro perdeu o escudo!' };
+            }
+          }
+        }
+      ]
+    },
+    {
+      id: 3,
+      name: 'Mundo 3: Cidade dos Layouts',
+      theme: 'Flexbox, Grid & Jaguax',
+      music: 'world3',
+      sky: ['#0f172a', '#1e3a8a'],
+      groundColor: '#0284c7',
+      dirtColor: '#0f172a',
+      codex: 'flexbox-grid',
+      stages: [
+        {
+          id: '3-1', name: '3-1 Ponte Flexbox', npc: 'tux', villageAnimal: 'dog',
+          npcDialogue: [
+            { speaker: 'Tux', portrait: 'tux', text: 'E aí, Sarunai! As três plataformas da Ponte Flexbox estão empilhadas e desalinhadas!' },
+            { speaker: 'Tux', portrait: 'tux', text: 'Use display: flex e justify-content no terminal para alinhá-las lado a lado!' }
+          ],
+          easterEgg: 'Terminal de Pesquisa: "Relatório Científico: Visita inspiradora ao CNPEM!"',
+          challenge: {
+            tag: 'Flexbox',
+            title: 'Alinhar a Ponte Flexbox',
+            desc: 'Transforme .ponte em um container Flexbox (display: flex;) com espaçamento entre os blocos (justify-content: space-between; ou gap).',
+            hint: 'Em style.css: .ponte { display: flex; justify-content: space-between; gap: 12px; }',
+            html: '<div class="ponte">\n  <div class="bloco">1</div>\n  <div class="bloco">2</div>\n  <div class="bloco">3</div>\n</div>',
+            css: '.ponte {\n  background: #0f172a;\n  padding: 16px;\n  border-radius: 10px;\n  /* Ative o Flexbox aqui */\n  \n}\n.bloco { background: #38bdf8; color: #0f172a; font-weight: bold; padding: 16px 24px; border-radius: 8px; }',
+            validate(doc, win) {
+              const el = doc.querySelector('.ponte');
+              const st = win.getComputedStyle(el);
+              if (st.display !== 'flex') return { ok: false, msg: 'Use display: flex; na classe .ponte!' };
+              return { ok: true, msg: 'Flexbox ativado! As 3 plataformas da ponte se alinharam!' };
+            }
+          }
+        },
+        {
+          id: '3-2', name: '3-2 Jaguax: O Invicto da Arena', isBoss: true, bossName: 'JAGUAX — O INVICTO', isJaguax: true,
+          npc: 'jaguax',
+          npcDialogue: [
+            { speaker: 'Jaguax', portrait: 'jaguax', text: 'Então você é o famoso Sarunai! Bem-vindo à Arena dos Desafios!' },
+            { speaker: 'Jaguax', portrait: 'jaguax', text: 'Mostre que domina CSS Grid para organizar a arena e prove seu valor em combate!' }
+          ],
+          challenge: {
+            tag: 'CSS Grid',
+            title: 'Organizar a Arena em Grid 3x3',
+            desc: 'Na aba style.css, organize .arena com display: grid; e grid-template-columns: repeat(3, 1fr); para estabilizar as plataformas!',
+            hint: '.arena { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }',
+            html: '<div class="arena"><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div><div>7</div><div>8</div><div>9</div></div>',
+            css: '.arena {\n  /* Organize em 3 colunas com Grid */\n  \n}\n.arena div { background: #f59e0b; color: #111; padding: 12px; text-align: center; font-weight: bold; border-radius: 6px; }',
+            validate(doc, win) {
+              const el = doc.querySelector('.arena');
+              const st = win.getComputedStyle(el);
+              if (st.display !== 'grid') return { ok: false, msg: 'Defina display: grid; em .arena!' };
+              const cols = st.gridTemplateColumns.split(' ').filter(Boolean);
+              if (cols.length < 3) return { ok: false, msg: 'Crie 3 colunas usando grid-template-columns: repeat(3, 1fr);' };
+              return { ok: true, msg: 'Grid perfeito! Jaguax ficou impressionado e baixou a guarda!' };
+            }
+          }
+        }
+      ]
+    },
+    {
+      id: 4,
+      name: 'Mundo 4: Reino Adaptável',
+      theme: 'Responsividade & Animações',
+      music: 'world4',
+      sky: ['#0d9488', '#99f6e4'],
+      groundColor: '#10b981',
+      dirtColor: '#064e3b',
+      codex: 'responsivo-anim',
+      stages: [
+        {
+          id: '4-1', name: '4-1 Vale das Transições', npc: 'tux', villageAnimal: 'rabbit',
+          npcDialogue: [
+            { speaker: 'Tux', portrait: 'tux', text: 'No Reino Adaptável, tudo precisa fluir suavemente! Configure uma transition e largura flexível no terminal.' }
+          ],
+          challenge: {
+            tag: 'Responsividade & Transition',
+            title: 'Ativar Mecanismo Fluido',
+            desc: 'Defina width: 100%; e uma transition (ex: transition: all 0.3s ease;) na classe .plataforma.',
+            hint: '.plataforma { width: 100%; transition: transform 0.3s ease; }',
+            html: '<div class="plataforma">Plataforma Adaptável</div>',
+            css: '.plataforma {\n  background: #10b981;\n  color: white;\n  padding: 16px;\n  border-radius: 10px;\n  /* Adicione width relativa e transition */\n  \n}',
+            validate(doc, win, rawCss) {
+              if (!/transition\s*:/i.test(rawCss)) return { ok: false, msg: 'Adicione a propriedade transition no CSS!' };
+              if (!/width\s*:\s*\d+%/i.test(rawCss)) return { ok: false, msg: 'Use uma largura relativa em % (ex: width: 100%;).' };
+              return { ok: true, msg: 'Transições e responsividade ativadas! O caminho está livre!' };
+            }
+          }
+        },
+        {
+          id: '4-2', name: '4-2 Colosso das Dimensões', isBoss: true, bossName: 'COLOSSO DAS DIMENSÕES',
+          npc: 'willan',
+          npcDialogue: [
+            { speaker: 'Willan Belar & Tiko', portrait: 'willan', text: 'Willan: O Colosso altera a escala da arena! Crie uma animação @keyframes no terminal para estabilizá-lo!' }
+          ],
+          challenge: {
+            tag: 'Animations & Keyframes',
+            title: 'Estabilizar o Colosso',
+            desc: 'Crie uma regra @keyframes pulsar e aplique animation no elemento .nucleo.',
+            hint: '@keyframes pulsar { from { transform: scale(1); } to { transform: scale(1.1); } } e .nucleo { animation: pulsar 1s infinite; }',
+            html: '<div class="nucleo">NÚCLEO ADAPTÁVEL</div>',
+            css: '.nucleo {\n  background: #14b8a6;\n  color: #042f2e;\n  padding: 20px;\n  text-align: center;\n  font-weight: bold;\n  border-radius: 12px;\n}\n/* Crie @keyframes e aplique animation */\n',
+            validate(doc, win, rawCss) {
+              if (!/@keyframes/i.test(rawCss)) return { ok: false, msg: 'Crie uma animação usando @keyframes!' };
+              if (!/animation\s*:/i.test(rawCss)) return { ok: false, msg: 'Aplique a propriedade animation na classe .nucleo!' };
+              return { ok: true, msg: 'Animação sincronizada! O Colosso está vulnerável!' };
+            }
+          }
+        }
+      ]
+    },
+    {
+      id: 5,
+      name: 'Mundo 5: Dimensão Digital',
+      theme: 'Bootstrap & Tailwind',
+      music: 'world5',
+      sky: ['#1e1b4b', '#4c1d95'],
+      groundColor: '#6366f1',
+      dirtColor: '#1e1b4b',
+      codex: 'bootstrap-tailwind',
+      stages: [
+        {
+          id: '5-1', name: '5-1 Laboratório de Frameworks', npc: 'tux', villageAnimal: 'cat',
+          npcDialogue: [
+            { speaker: 'Tux', portrait: 'tux', text: 'Bem-vindo à Dimensão Digital! Aqui usamos classes utilitárias de Tailwind e grids de Bootstrap para reconstruir pontes em segundos!' }
+          ],
+          challenge: {
+            tag: 'Tailwind & Bootstrap',
+            title: 'Ponte com Classes Utilitárias',
+            desc: 'No HTML, adicione as classes "flex gap-4 p-4" na div .ponte-digital (estilo Tailwind) ou "row" com colunas "col" (estilo Bootstrap).',
+            hint: 'Altere para <div class="ponte-digital flex gap-4 p-4">',
+            html: '<div class="ponte-digital">\n  <div class="col">Bloco A</div>\n  <div class="col">Bloco B</div>\n</div>',
+            css: '.flex { display: flex; } .gap-4 { gap: 16px; } .p-4 { padding: 16px; } .row { display: flex; gap: 12px; } .col { flex: 1; background: #6366f1; color: white; padding: 14px; border-radius: 8px; text-align: center; font-weight: bold; }',
+            validate(doc) {
+              const el = doc.querySelector('.ponte-digital');
+              if (!el) return { ok: false, msg: 'Mantenha a div .ponte-digital!' };
+              const hasTw = el.classList.contains('flex') && (el.classList.contains('gap-4') || el.classList.contains('p-4'));
+              const hasBs = el.classList.contains('row') && doc.querySelectorAll('.col').length >= 2;
+              if (!hasTw && !hasBs) return { ok: false, msg: 'Adicione classes Tailwind (flex gap-4 p-4) ou Bootstrap (row) na .ponte-digital!' };
+              return { ok: true, msg: 'Framework ativado! Ponte digital online!' };
+            }
+          }
+        },
+        {
+          id: '5-2', name: '5-2 Sentinela dos Frameworks', isBoss: true, bossName: 'SENTINELA DOS FRAMEWORKS',
+          npc: 'jaguax',
+          npcDialogue: [
+            { speaker: 'Jaguax', portrait: 'jaguax', text: 'Como prometi, estou ao seu lado, Sarunai! Reconstrua o Card de Comando para derrubar a Sentinela!' }
+          ],
+          challenge: {
+            tag: 'Componentes',
+            title: 'Card de Comando',
+            desc: 'Crie um <button class="btn">Ativar</button> dentro do .card no HTML.',
+            hint: 'Adicione <button class="btn">Ativar</button> dentro da div .card.',
+            html: '<div class="card">\n  <h3>Sistema Sentinela</h3>\n  <!-- Adicione o botão aqui -->\n</div>',
+            css: '.card { background: #1e1b4b; color: white; padding: 20px; border-radius: 14px; font-family: sans-serif; } .btn { background: #22c55e; color: white; border: none; padding: 10px 18px; border-radius: 8px; font-weight: bold; cursor: pointer; }',
+            validate(doc) {
+              const btn = doc.querySelector('.card button');
+              if (!btn) return { ok: false, msg: 'Adicione um elemento <button> dentro de .card!' };
+              return { ok: true, msg: 'Comando executado! Sentinela vulnerável!' };
+            }
+          }
+        }
+      ]
+    },
+    {
+      id: 6,
+      name: 'Fase Final: Fortaleza da Corrupção',
+      theme: 'Desafio Final & Glitch',
+      music: 'world6',
+      sky: ['#09050f', '#3b0764'],
+      groundColor: '#9333ea',
+      dirtColor: '#1e1b4b',
+      codex: 'bootstrap-tailwind',
+      stages: [
+        {
+          id: '6-1', name: '6-1 Trono de Glitch', isBoss: true, isFinalBoss: true, bossName: 'GLITCH — ENTIDADE DA CORRUPÇÃO',
+          npc: 'eduard',
+          npcDialogue: [
+            { speaker: 'Glitch', portrait: 'glitch', text: 'IMPOSSÍVEL! Você chegou até o Núcleo Front-end... Mas nada pode deter a corrupção!' },
+            { speaker: 'Eduard Farella', portrait: 'eduard', text: 'Sarunai! Combine HTML semântico e Flexbox/Grid no Terminal do Núcleo para enfraquecer Glitch e salvar Devlândia!' }
+          ],
+          challenge: {
+            tag: 'Desafio Final — Núcleo Front-end',
+            title: 'Restaurar o Núcleo Front-end',
+            desc: 'Construa uma interface completa: no HTML use <main class="nucleo"> com um <h1>, e no CSS aplique display: flex; e background-color no .nucleo.',
+            hint: 'HTML: <main class="nucleo"><h1>Devlândia Livre!</h1></main> | CSS: .nucleo { display: flex; background-color: #22c55e; padding: 20px; }',
+            html: '<!-- Restaure o Núcleo com <main class="nucleo"> e <h1> -->\n',
+            css: '.nucleo {\n  color: white;\n  border-radius: 12px;\n  padding: 20px;\n  /* Adicione display: flex e background-color */\n  \n}',
+            validate(doc, win) {
+              const main = doc.querySelector('main.nucleo');
+              const h1 = doc.querySelector('main.nucleo h1');
+              if (!main || !h1) return { ok: false, msg: 'Crie <main class="nucleo"> contendo um <h1> dentro!' };
+              const st = win.getComputedStyle(main);
+              if (st.display !== 'flex' && st.display !== 'grid') return { ok: false, msg: 'Aplique display: flex; (ou grid) na classe .nucleo!' };
+              if (st.backgroundColor === 'rgba(0, 0, 0, 0)') return { ok: false, msg: 'Defina uma background-color em .nucleo!' };
+              return { ok: true, msg: 'NÚCLEO FRONT-END RESTAURADO! Glitch perdeu todo o seu escudo!' };
+            }
+          }
+        }
+      ]
+    }
+  ];
+
+  // ==================== 5. UTILITÁRIOS DE UI ====================
+  const $ = (id) => document.getElementById(id);
+  let toastTimer = null;
+  function showToast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.remove('hidden');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.add('hidden'), 3500);
+  }
+
+  function drawPortraitOnCanvas(canvasEl, who) {
+    const g = canvasEl.getContext('2d');
+    g.imageSmoothingEnabled = false;
+    g.clearRect(0, 0, canvasEl.width, canvasEl.height);
+    let sp = SpriteEngine.getSarunai('idle', SaveSystem.data.equippedSkin);
+    if (who === 'eduard') sp = SpriteEngine.getEduard();
+    else if (who === 'willan') sp = SpriteEngine.getWillanAndTiko();
+    else if (who === 'tux') sp = SpriteEngine.getTux();
+    else if (who === 'jaguax') sp = SpriteEngine.getJaguax();
+    else if (who === 'glitch') sp = SpriteEngine.getGlitch();
+    const ratio = Math.min((canvasEl.width - 8) / sp.width, (canvasEl.height - 8) / sp.height);
+    const dw = sp.width * ratio;
+    const dh = sp.height * ratio;
+    g.drawImage(sp, (canvasEl.width - dw) / 2, (canvasEl.height - dh) / 2, dw, dh);
+  }
+
+  // ==================== 6. CUTSCENE & DIALOGUE MANAGER ====================
+  const DialogueManager = {
+    active: false,
+    lines: [],
+    index: 0,
+    onComplete: null,
+    isCutscene: false,
+    cutsceneScene: null,
+
+    start(lines, onComplete, isCutscene = false) {
+      this.active = true;
+      this.lines = lines;
+      this.index = 0;
+      this.onComplete = onComplete;
+      this.isCutscene = isCutscene;
+      $('dialogueOverlay').classList.remove('hidden');
+      $('dialogueOverlay').classList.add('flex');
+      $('btnSkipCutscene').classList.toggle('hidden', !isCutscene);
+      this.renderLine();
+    },
+    renderLine() {
+      const line = this.lines[this.index];
+      if (!line) return this.finish();
+      $('dialogueSpeaker').textContent = line.speaker;
+      $('dialogueText').textContent = line.text;
+      drawPortraitOnCanvas($('dialoguePortrait'), line.portrait || 'sarunai');
+      this.cutsceneScene = line.scene || null;
+    },
+    next() {
+      AudioEngine.sfx('coin');
+      this.index++;
+      if (this.index >= this.lines.length) this.finish();
+      else this.renderLine();
+    },
+    finish() {
+      this.active = false;
+      this.isCutscene = false;
+      this.cutsceneScene = null;
+      $('dialogueOverlay').classList.add('hidden');
+      $('dialogueOverlay').classList.remove('flex');
+      if (this.onComplete) {
+        const cb = this.onComplete;
+        this.onComplete = null;
+        cb();
+      }
+    }
+  };
+
+  $('btnNextDialogue').addEventListener('click', () => DialogueManager.next());
+  $('btnSkipCutscene').addEventListener('click', () => DialogueManager.finish());
+
+  function playIntroCutscene(onDone) {
+    GameApp.mode = 'cutscene';
+    AudioEngine.playMusic('title');
+    DialogueManager.start([
+      { speaker: 'Narrador', portrait: 'eduard', scene: 'peace', text: 'Devlândia era um reino digital paradisíaco, mantido em harmonia pelo Núcleo Front-end.' },
+      { speaker: 'Glitch', portrait: 'glitch', scene: 'corrupt', text: 'Haha... Estrutura? Cores? Layouts? Vou corromper cada linha de código deste reino!' },
+      { speaker: 'Narrador', portrait: 'glitch', scene: 'shatter', text: 'O Núcleo Front-end foi fragmentado e espalhado por 6 regiões! Pontes caíram e cores desapareceram.' },
+      { speaker: 'Sarunai', portrait: 'sarunai', scene: 'hero', text: 'Não vou deixar Glitch destruir Devlândia! Com minha espada e os segredos do Front-end, vou restaurar cada fragmento!' }
+    ], () => {
+      SaveSystem.data.introSeen = true;
+      SaveSystem.save();
+      onDone();
+    }, true);
+  }
+
+  function playEndingCutscene(onDone) {
+    GameApp.mode = 'cutscene';
+    AudioEngine.playMusic('victory');
+    DialogueManager.start([
+      { speaker: 'Narrador', portrait: 'sarunai', scene: 'peace', text: 'Com Glitch derrotado, o Núcleo Front-end brilhou intensamente e reconstruiu toda Devlândia!' },
+      { speaker: 'Eduard Farella', portrait: 'eduard', scene: 'peace', text: 'Parabéns, Sarunai! Você provou que o verdadeiro poder do Front-end transforma mundos.' },
+      { speaker: 'Willan Belar & Tiko', portrait: 'willan', scene: 'peace', text: 'Willan: Excelente trabalho! Eu e o Tiko já estamos preparando novas invenções para a vila.' },
+      { speaker: 'Jaguax', portrait: 'jaguax', scene: 'peace', text: 'Você honrou a Arena, campeão. Sempre que precisar de um aliado, conte comigo!' },
+      { speaker: 'Tux (Cena Pós-Créditos)', portrait: 'tux', scene: 'postcredit', text: 'Espere... Pessoal! Encontrei um arquivo misterioso nos destroços da fortaleza: "unknown_dimension.exe"... O que será isso?!' }
+    ], () => {
+      SaveSystem.unlockAchievement('hero_devlandia', 'Salvador de Devlândia');
+      onDone();
+    }, true);
+  }
+
+  // ==================== 7. EDITOR DE CÓDIGO (SANDBOX) ====================
+  const CodeEditor = {
+    currentChallenge: null,
+    onSolved: null,
+    usedHint: false,
+
+    open(challenge, onSolved) {
+      this.currentChallenge = challenge;
+      this.onSolved = onSolved;
+      this.usedHint = false;
+      $('codeChallengeTag').textContent = challenge.tag;
+      $('codeChallengeTitle').textContent = challenge.title;
+      $('codeChallengeDesc').textContent = challenge.desc;
+      $('codeHintBox').textContent = '💡 Dica: ' + challenge.hint;
+      $('codeHintBox').classList.add('hidden');
+      $('htmlInput').value = challenge.html;
+      $('cssInput').value = challenge.css;
+      $('codeFeedback').textContent = 'Edite o código e clique em "Executar e Restaurar"!';
+      $('codeFeedback').className = 'text-xs sm:text-sm font-semibold text-slate-300 flex-1';
+      this.switchTab('html');
+      $('codeModal').classList.remove('hidden');
+      $('codeModal').classList.add('flex');
+      this.updatePreview();
+    },
+    close() {
+      $('codeModal').classList.add('hidden');
+      $('codeModal').classList.remove('flex');
+    },
+    switchTab(tab) {
+      const isHtml = tab === 'html';
+      $('htmlInput').classList.toggle('hidden', !isHtml);
+      $('cssInput').classList.toggle('hidden', isHtml);
+      $('tabHtml').className = `px-4 py-2 text-xs sm:text-sm font-bold border-b-2 ${isHtml ? 'border-sky-400 text-sky-300' : 'border-transparent text-slate-400 hover:text-white'}`;
+      $('tabCss').className = `px-4 py-2 text-xs sm:text-sm font-bold border-b-2 ${!isHtml ? 'border-sky-400 text-sky-300' : 'border-transparent text-slate-400 hover:text-white'}`;
+    },
+    updatePreview() {
+      const html = $('htmlInput').value;
+      const css = $('cssInput').value;
+      const frame = $('codePreviewFrame');
+      const fullDoc = `<!DOCTYPE html><html><head><style>body{margin:12px;font-family:sans-serif;}${css}</style></head><body>${html}</body></html>`;
+      frame.srcdoc = fullDoc;
+    },
+    runAndValidate() {
+      this.updatePreview();
+      const frame = $('codePreviewFrame');
+      setTimeout(() => {
+        try {
+          const doc = frame.contentDocument;
+          const win = frame.contentWindow;
+          const res = this.currentChallenge.validate(doc, win, $('cssInput').value, $('htmlInput').value);
+          if (res.ok) {
+            AudioEngine.sfx('success');
+            $('codeFeedback').textContent = '✅ ' + res.msg;
+            $('codeFeedback').className = 'text-xs sm:text-sm font-bold text-emerald-400 flex-1';
+            setTimeout(() => {
+              this.close();
+              if (this.onSolved) this.onSolved(this.usedHint);
+            }, 900);
+          } else {
+            AudioEngine.sfx('error');
+            $('codeFeedback').textContent = '❌ ' + res.msg;
+            $('codeFeedback').className = 'text-xs sm:text-sm font-bold text-rose-400 flex-1';
+          }
+        } catch (e) {
+          $('codeFeedback').textContent = 'Erro ao validar prévia. Tente novamente.';
+        }
+      }, 120);
+    }
+  };
+
+  $('tabHtml').addEventListener('click', () => CodeEditor.switchTab('html'));
+  $('tabCss').addEventListener('click', () => CodeEditor.switchTab('css'));
+  $('htmlInput').addEventListener('input', () => CodeEditor.updatePreview());
+  $('cssInput').addEventListener('input', () => CodeEditor.updatePreview());
+  $('btnCodeHint').addEventListener('click', () => {
+    CodeEditor.usedHint = true;
+    $('codeHintBox').classList.remove('hidden');
+  });
+  $('btnCodeReset').addEventListener('click', () => {
+    if (!CodeEditor.currentChallenge) return;
+    $('htmlInput').value = CodeEditor.currentChallenge.html;
+    $('cssInput').value = CodeEditor.currentChallenge.css;
+    CodeEditor.updatePreview();
+  });
+  $('btnCodeClose').addEventListener('click', () => CodeEditor.close());
+  $('btnRunCode').addEventListener('click', () => CodeEditor.runAndValidate());
+
+  // ==================== 8. MOTOR DE PLATAFORMA 2D & TELA INICIAL ====================
+  const canvas = $('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  let W = window.innerWidth;
+  let H = window.innerHeight;
+
+  function resizeCanvas() {
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = W;
+    canvas.height = H;
+    ctx.imageSmoothingEnabled = false;
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  const keys = {};
+  window.addEventListener('keydown', (e) => {
+    if (document.activeElement && document.activeElement.tagName === 'TEXTAREA') return;
+    keys[e.code] = true;
+    if (e.code === 'KeyH') {
+      if ($('genericModal').classList.contains('hidden')) UI.openControls();
+      else UI.closeModal();
+      return;
+    }
+    if (GameApp.mode === 'play' && !DialogueManager.active && $('codeModal').classList.contains('hidden')) {
+      if (e.code === 'KeyJ') Platformer.attack();
+      if (e.code === 'KeyE') Platformer.interact();
+      if (e.code === 'KeyM') UI.openMap();
+      if (e.code === 'KeyI') UI.openHub('codex');
+      if (e.code === 'Escape') UI.openPause();
+    } else if (DialogueManager.active && (e.code === 'Space' || e.code === 'Enter')) {
+      e.preventDefault();
+      DialogueManager.next();
+    }
+  });
+  window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+
+  // Controles Mobile (incluindo botão de Correr ⚡)
+  const bindTouch = (id, code, onPress) => {
+    const el = $(id);
+    if (!el) return;
+    const start = (e) => { e.preventDefault(); keys[code] = true; el.classList.add('active'); if (onPress) onPress(); };
+    const end = (e) => { e.preventDefault(); keys[code] = false; el.classList.remove('active'); };
+    el.addEventListener('touchstart', start, { passive: false });
+    el.addEventListener('touchend', end, { passive: false });
+    el.addEventListener('mousedown', start);
+    el.addEventListener('mouseup', end);
+    el.addEventListener('mouseleave', end);
+  };
+  bindTouch('touchLeft', 'ArrowLeft');
+  bindTouch('touchRight', 'ArrowRight');
+  bindTouch('touchSprint', 'ShiftLeft');
+  bindTouch('touchJump', 'Space');
+  bindTouch('touchAttack', 'KeyJ', () => Platformer.attack());
+  bindTouch('touchInteract', 'KeyE', () => Platformer.interact());
+
+  const GameApp = {
+    mode: 'title',
+    time: 0
+  };
+
+  // Partículas da Tela Inicial Paradisíaca
+  const titleLeaves = Array.from({ length: 24 }, () => ({
+    x: Math.random() * 1400, y: Math.random() * 700,
+    vx: -0.6 - Math.random() * 0.8, vy: 0.4 + Math.random() * 0.6,
+    size: 4 + Math.random() * 4, color: Math.random() > 0.5 ? '#4ade80' : '#fbbf24'
+  }));
+  const titleBirds = Array.from({ length: 6 }, (_, i) => ({
+    x: i * 240, y: 90 + (i % 3) * 40, speed: 0.9 + (i % 2) * 0.5
+  }));
+
+  function renderTitleScreen(t) {
+    const grad = ctx.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, '#0ea5e9');
+    grad.addColorStop(0.55, '#7dd3fc');
+    grad.addColorStop(1, '#fef08a');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+
+    // Sol
+    ctx.fillStyle = 'rgba(254, 240, 138, 0.35)';
+    ctx.beginPath(); ctx.arc(W * 0.78, H * 0.22, 72, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fef08a';
+    ctx.beginPath(); ctx.arc(W * 0.78, H * 0.22, 42, 0, Math.PI * 2); ctx.fill();
+
+    // Nuvens
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    for (let i = 0; i < 5; i++) {
+      const cx = ((i * 320 + t * 18) % (W + 240)) - 120;
+      const cy = 70 + (i % 3) * 45;
+      ctx.fillRect(cx, cy, 90, 22);
+      ctx.fillRect(cx + 18, cy - 14, 54, 18);
+    }
+
+    // Montanhas
+    ctx.fillStyle = '#0369a1';
+    ctx.beginPath();
+    ctx.moveTo(0, H * 0.72);
+    ctx.lineTo(W * 0.18, H * 0.36);
+    ctx.lineTo(W * 0.36, H * 0.65);
+    ctx.lineTo(W * 0.56, H * 0.32);
+    ctx.lineTo(W * 0.76, H * 0.66);
+    ctx.lineTo(W * 0.92, H * 0.42);
+    ctx.lineTo(W, H * 0.68);
+    ctx.lineTo(W, H); ctx.lineTo(0, H);
+    ctx.fill();
+
+    // Cachoeira
+    const wfX = W * 0.54;
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillRect(wfX, H * 0.42, 26, H * 0.35);
+    ctx.fillStyle = '#e0f2fe';
+    for (let y = 0; y < 8; y++) {
+      const wy = H * 0.42 + ((y * 34 + t * 90) % (H * 0.34));
+      ctx.fillRect(wfX + 4 + (y % 2) * 8, wy, 6, 14);
+    }
+
+    // Rio
+    ctx.fillStyle = '#0284c7';
+    ctx.fillRect(0, H * 0.72, W, H * 0.14);
+    ctx.fillStyle = 'rgba(186, 230, 253, 0.55)';
+    for (let i = 0; i < 12; i++) {
+      const rx = ((i * 150 + t * 50) % (W + 100)) - 50;
+      ctx.fillRect(rx, H * 0.75 + (i % 3) * 14, 48, 4);
+    }
+
+    // Vila
+    const vx = W * 0.68, vy = H * 0.67;
+    for (let i = 0; i < 3; i++) {
+      ctx.fillStyle = '#fde68a';
+      ctx.fillRect(vx + i * 44, vy, 30, 24);
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath();
+      ctx.moveTo(vx + i * 44 - 4, vy);
+      ctx.lineTo(vx + i * 44 + 15, vy - 16);
+      ctx.lineTo(vx + i * 44 + 34, vy);
+      ctx.fill();
+    }
+
+    // Colina e Árvores
+    ctx.fillStyle = '#15803d';
+    ctx.fillRect(0, H * 0.82, W, H * 0.18);
+    ctx.fillStyle = '#22c55e';
+    ctx.fillRect(0, H * 0.82, W, 12);
+
+    const sway = SaveSystem.data.settings.reducedMotion ? 0 : Math.sin(t * 2.2) * 6;
+    [W * 0.08, W * 0.88].forEach((tx) => {
+      ctx.fillStyle = '#78350f';
+      ctx.fillRect(tx - 10, H * 0.66, 20, H * 0.18);
+      ctx.fillStyle = '#16a34a';
+      ctx.beginPath(); ctx.arc(tx + sway, H * 0.63, 42, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#4ade80';
+      ctx.beginPath(); ctx.arc(tx - 12 + sway, H * 0.6, 24, 0, Math.PI * 2); ctx.fill();
+    });
+
+    // Pássaros
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 2;
+    titleBirds.forEach((b) => {
+      b.x = (b.x + b.speed) % (W + 60);
+      const wing = Math.sin(t * 9 + b.x * 0.05) * 6;
+      ctx.beginPath();
+      ctx.moveTo(b.x - 8, b.y + wing);
+      ctx.lineTo(b.x, b.y);
+      ctx.lineTo(b.x + 8, b.y + wing);
+      ctx.stroke();
+    });
+
+    // Sarunai em primeiro plano
+    const sp = SpriteEngine.getSarunai('idle', SaveSystem.data.equippedSkin);
+    const bob = Math.sin(t * 3) * 3;
+    ctx.drawImage(sp, W * 0.22, H * 0.82 - sp.height * 1.45 + bob, sp.width * 1.45, sp.height * 1.45);
+
+    // Folhas caindo
+    if (!SaveSystem.data.settings.reducedMotion) {
+      titleLeaves.forEach((lf) => {
+        lf.x += lf.vx; lf.y += lf.vy;
+        if (lf.y > H) { lf.y = -10; lf.x = Math.random() * W; }
+        if (lf.x < -10) lf.x = W + 10;
+        ctx.fillStyle = lf.color;
+        ctx.fillRect(lf.x, lf.y, lf.size, lf.size * 0.6);
+      });
+    }
+  }
+
+  function renderCutsceneBackdrop(t) {
+    const sc = DialogueManager.cutsceneScene || 'peace';
+    if (sc === 'peace' || sc === 'hero') {
+      renderTitleScreen(t);
+    } else if (sc === 'corrupt' || sc === 'shatter') {
+      ctx.fillStyle = '#09050f';
+      ctx.fillRect(0, 0, W, H);
+      for (let i = 0; i < 30; i++) {
+        ctx.fillStyle = i % 2 === 0 ? 'rgba(168,85,247,0.35)' : 'rgba(34,211,238,0.25)';
+        ctx.fillRect((i * 97 + t * 140) % W, (i * 53) % H, 50, 6);
+      }
+      const gl = SpriteEngine.getGlitch();
+      ctx.drawImage(gl, W / 2 - gl.width, H * 0.25 + Math.sin(t * 4) * 12, gl.width * 2, gl.height * 2);
+    } else if (sc === 'postcredit') {
+      ctx.fillStyle = '#020617';
+      ctx.fillRect(0, 0, W, H);
+      const tx = SpriteEngine.getTux();
+      ctx.drawImage(tx, W / 2 - 110, H * 0.34, tx.width * 1.6, tx.height * 1.6);
+      ctx.fillStyle = '#22d3ee';
+      ctx.font = 'bold 18px "JetBrains Mono", monospace';
+      ctx.fillText('📄 unknown_dimension.exe', W / 2 + 10, H * 0.42 + Math.sin(t * 5) * 6);
+    }
+  }
+
+  // ==================== 9. PLATFORMER ENGINE ====================
+  const Platformer = {
+    world: null,
+    stage: null,
+    camX: 0,
+    levelWidth: 2400,
+    solved: false,
+    usedHint: false,
+    secretFound: false,
+    player: null,
+    platforms: [],
+    movingPlatforms: [],
+    bridgePlatforms: [],
+    crates: [],
+    coins: [],
+    enemies: [],
+    boss: null,
+    projectiles: [],
+    particles: [],
+    afterimages: [],
+    terminal: null,
+    npcEntity: null,
+    villageAnimal: null,
+    tutorialSigns: [],
+    easterSign: null,
+    secretChest: null,
+    portal: null,
+
+    loadStage(worldObj, stageObj) {
+      this.world = worldObj;
+      this.stage = stageObj;
+      this.solved = false;
+      this.usedHint = false;
+      this.secretFound = false;
+      this.camX = 0;
+      this.particles = [];
+      this.afterimages = [];
+      this.projectiles = [];
+
+      const groundY = H - 95;
+      this.levelWidth = stageObj.isBoss ? 1400 : 2350;
+
+      this.player = {
+        x: 90, y: groundY - 60, w: 36, h: 46,
+        vx: 0, vy: 0, dir: 1, grounded: false, sprinting: false,
+        hp: 5, maxHp: 5, invuln: 0,
+        attackTimer: 0, animTime: 0, stepTimer: 0
+      };
+
+      this.platforms = [
+        { x: 0, y: groundY, w: 620, h: 130, type: 'ground' },
+        { x: 260, y: groundY - 105, w: 135, h: 22, type: 'plat' },
+        { x: 440, y: groundY - 175, w: 135, h: 22, type: 'plat' }
+      ];
+
+      this.movingPlatforms = !stageObj.isBoss ? [
+        { x: 1460, y: groundY - 90, baseY: groundY - 90, w: 120, h: 20, range: 65, speed: 2.2 }
+      ] : [];
+
+      if (!stageObj.isBoss) {
+        this.bridgePlatforms = [
+          { x: 670, y: groundY - 10, w: 110, h: 24, active: false },
+          { x: 820, y: groundY - 10, w: 110, h: 24, active: false },
+          { x: 970, y: groundY - 10, w: 110, h: 24, active: false }
+        ];
+        this.platforms.push(
+          { x: 1120, y: groundY, w: 1250, h: 130, type: 'ground' },
+          { x: 1280, y: groundY - 110, w: 140, h: 22, type: 'plat' },
+          { x: 1640, y: groundY - 180, w: 160, h: 22, type: 'plat' },
+          { x: 1860, y: groundY - 120, w: 140, h: 22, type: 'plat' }
+        );
+      } else {
+        this.bridgePlatforms = [
+          { x: 380, y: groundY - 110, w: 130, h: 22, active: false },
+          { x: 630, y: groundY - 160, w: 140, h: 22, active: false },
+          { x: 890, y: groundY - 110, w: 130, h: 22, active: false }
+        ];
+        this.platforms.push({ x: 620, y: groundY, w: 800, h: 130, type: 'ground' });
+      }
+
+      this.terminal = {
+        x: stageObj.isBoss ? 220 : 540,
+        y: groundY - 56,
+        w: 44, h: 56,
+        restored: false
+      };
+
+      this.npcEntity = stageObj.npc ? {
+        x: 190, y: groundY - 48, w: 48, h: 48, type: stageObj.npc
+      } : null;
+
+      this.villageAnimal = (!stageObj.isBoss && stageObj.villageAnimal) ? {
+        x: 1220, y: groundY - 30, minX: 1160, maxX: 1420, vx: 1.1, type: stageObj.villageAnimal
+      } : null;
+
+      this.tutorialSigns = (stageObj.tutorialSigns || []).map(s => ({
+        x: s.x, y: groundY - 42, w: 34, h: 42, title: s.title, text: s.text
+      }));
+
+      this.easterSign = stageObj.easterEgg ? {
+        x: 470, y: groundY - 215, w: 34, h: 40, text: stageObj.easterEgg
+      } : null;
+
+      // Caixas surpresa com "?"
+      this.crates = [
+        { x: 310, y: groundY - 141, w: 36, h: 36, broken: false },
+        { x: 352, y: groundY - 141, w: 36, h: 36, broken: false },
+        { x: 1240, y: groundY - 36, w: 36, h: 36, broken: false },
+        { x: 1685, y: groundY - 216, w: 36, h: 36, broken: false }
+      ].filter(c => c.x < this.levelWidth - 150);
+
+      this.coins = [];
+      for (let i = 0; i < 8; i++) {
+        this.coins.push({ x: 280 + i * 195, y: groundY - 70 - (i % 3) * 45, collected: false });
+      }
+      this.coins = this.coins.filter(c => c.x < this.levelWidth - 120);
+
+      this.secretChest = !stageObj.isBoss ? {
+        x: 1745, y: groundY - 214, w: 40, h: 34, opened: false
+      } : null;
+
+      this.enemies = !stageObj.isBoss ? [
+        { x: 1320, y: groundY - 32, w: 36, h: 32, minX: 1180, maxX: 1540, vx: 1.8, hp: 2, alive: true },
+        { x: 1820, y: groundY - 32, w: 36, h: 32, minX: 1680, maxX: 2040, vx: -2.1, hp: 2, alive: true }
+      ] : [];
+
+      if (stageObj.isBoss) {
+        this.boss = {
+          x: 980, y: groundY - 82, w: 68, h: 78,
+          vx: -2.2, hp: stageObj.isFinalBoss ? 6 : 4, maxHp: stageObj.isFinalBoss ? 6 : 4,
+          shielded: true, shootTimer: 1.6, hurtTimer: 0, alive: true
+        };
+        $('bossHud').classList.remove('hidden');
+        $('bossName').textContent = stageObj.bossName;
+        this.updateBossHud();
+      } else {
+        this.boss = null;
+        $('bossHud').classList.add('hidden');
+      }
+
+      this.portal = {
+        x: this.levelWidth - 130,
+        y: groundY - 84,
+        w: 54, h: 84,
+        open: !stageObj.isBoss
+      };
+
+      GameApp.mode = 'play';
+      $('titleOverlay').classList.add('hidden');
+      $('hudOverlay').classList.remove('hidden');
+      $('hudOverlay').classList.add('flex');
+      $('desktopShortcutBar').classList.remove('hidden');
+      if ('ontouchstart' in window || window.innerWidth < 900) {
+        $('mobileControls').classList.remove('hidden');
+        $('mobileControls').classList.add('flex');
+      }
+      $('hudStageName').textContent = stageObj.name;
+      $('hudObjective').textContent = stageObj.isBoss
+        ? 'Use o Terminal [E] para quebrar o escudo do chefe!'
+        : 'Encontre o Terminal [E] e chegue ao Portal!';
+      this.updateHud();
+      AudioEngine.playMusic(stageObj.isBoss ? 'boss' : worldObj.music);
+
+      if (stageObj.npcDialogue) {
+        setTimeout(() => DialogueManager.start(stageObj.npcDialogue), 300);
+      }
+    },
+
+    updateHud() {
+      drawPortraitOnCanvas($('hudPortrait'), 'sarunai');
+      $('hudLevelBadge').textContent = `Nv. ${SaveSystem.data.level}`;
+      $('hudCoins').textContent = SaveSystem.data.coins;
+      $('hudXP').textContent = SaveSystem.data.xp;
+      let hearts = '';
+      for (let i = 0; i < this.player.maxHp; i++) {
+        hearts += i < this.player.hp ? '❤️' : '🖤';
+      }
+      $('hudHearts').textContent = hearts;
+    },
+
+    updateBossHud() {
+      if (!this.boss) return;
+      $('bossHpBar').style.width = `${Math.max(0, (this.boss.hp / this.boss.maxHp) * 100)}%`;
+      $('bossStatusText').textContent = this.boss.shielded
+        ? '🛡️ Escudo Ativo! Resolva o Terminal [E]!'
+        : '⚔️ Escudo Quebrado! Ataque com a Espada [J]!';
+    },
+
+    spawnParticles(x, y, color, count = 10) {
+      if (SaveSystem.data.settings.reducedMotion) return;
+      for (let i = 0; i < count; i++) {
+        this.particles.push({
+          x, y,
+          vx: (Math.random() - 0.5) * 6,
+          vy: (Math.random() - 0.8) * 6,
+          life: 0.4 + Math.random() * 0.4,
+          color
+        });
+      }
+    },
+
+    breakCrate(c) {
+      if (c.broken) return;
+      c.broken = true;
+      AudioEngine.sfx('crate');
+      SaveSystem.data.coins += 5;
+      SaveSystem.addXP(10);
+      this.updateHud();
+      this.spawnParticles(c.x + 18, c.y + 18, '#fbbf24', 14);
+      showToast('📦 Caixa Surpresa! +5 Moedas & +10 XP!');
+    },
+
+    attack() {
+      if (!this.player || this.player.attackTimer > 0) return;
+      this.player.attackTimer = 0.24;
+      AudioEngine.sfx('slash');
+      const hb = {
+        x: this.player.dir > 0 ? this.player.x + this.player.w : this.player.x - 44,
+        y: this.player.y + 2,
+        w: 44, h: 42
+      };
+
+      this.crates.forEach((c) => {
+        if (!c.broken && this.overlap(hb, c)) this.breakCrate(c);
+      });
+
+      this.enemies.forEach((en) => {
+        if (en.alive && this.overlap(hb, en)) {
+          en.hp--;
+          this.spawnParticles(en.x + 18, en.y + 16, '#c084fc', 10);
+          if (en.hp <= 0) {
+            en.alive = false;
+            SaveSystem.data.coins += 8;
+            SaveSystem.addXP(25);
+            this.updateHud();
+          }
+        }
+      });
+
+      if (this.boss && this.boss.alive && this.overlap(hb, this.boss)) {
+        if (this.boss.shielded) {
+          showToast('🛡️ Escudo ativo! Resolva o Terminal [E] primeiro!');
+          AudioEngine.sfx('error');
+        } else if (this.boss.hurtTimer <= 0) {
+          this.boss.hp--;
+          this.boss.hurtTimer = 0.45;
+          AudioEngine.sfx('crate');
+          this.spawnParticles(this.boss.x + 34, this.boss.y + 34, '#f43f5e', 16);
+          this.updateBossHud();
+          if (this.boss.hp <= 0) {
+            this.boss.alive = false;
+            this.portal.open = true;
+            $('bossHud').classList.add('hidden');
+            AudioEngine.sfx('victory');
+            SaveSystem.addXP(80);
+            if (this.stage.isJaguax) {
+              SaveSystem.data.jaguaxAlly = true;
+              DialogueManager.start([
+                { speaker: 'Jaguax', portrait: 'jaguax', text: 'Incrível, Sarunai! Você me derrotou com habilidade e código! A partir de hoje, sou seu aliado!' }
+              ]);
+            } else if (this.stage.isFinalBoss) {
+              this.completeStage();
+            } else {
+              showToast('🎉 Chefe derrotado! Entre no Portal para avançar!');
+            }
+          }
+        }
+      }
+    },
+
+    interact() {
+      const p = this.player;
+      if (this.terminal && !this.terminal.restored && Math.abs(p.x - this.terminal.x) < 70) {
+        CodeEditor.open(this.stage.challenge, (usedHint) => {
+          this.terminal.restored = true;
+          this.solved = true;
+          this.usedHint = usedHint;
+          this.bridgePlatforms.forEach(bp => bp.active = true);
+          this.spawnParticles(this.terminal.x + 22, this.terminal.y + 22, '#22c55e', 24);
+          SaveSystem.unlockCodex(this.world.codex);
+          SaveSystem.addXP(40);
+          if (this.boss) {
+            this.boss.shielded = false;
+            this.updateBossHud();
+            showToast('⚡ Escudo do Chefe quebrado! Ataque com [J]!');
+          } else {
+            $('hudObjective').textContent = 'Estrutura restaurada! Siga até o Portal!';
+            showToast('✨ Estrutura reconstruída! Atravesse a ponte!');
+          }
+        });
+        return;
+      }
+
+      for (const sign of this.tutorialSigns) {
+        if (Math.abs(p.x - sign.x) < 60 && Math.abs(p.y - sign.y) < 70) {
+          DialogueManager.start([{ speaker: `Placa: ${sign.title}`, portrait: 'eduard', text: sign.text }]);
+          return;
+        }
+      }
+
+      if (this.npcEntity && Math.abs(p.x - this.npcEntity.x) < 75 && this.stage.npcDialogue) {
+        DialogueManager.start(this.stage.npcDialogue);
+        return;
+      }
+
+      if (this.easterSign && Math.abs(p.x - this.easterSign.x) < 60 && Math.abs(p.y - this.easterSign.y) < 70) {
+        showToast('📌 ' + this.easterSign.text);
+        SaveSystem.unlockAchievement('easter_hunter', 'Explorador de Easter Eggs');
+        return;
+      }
+
+      if (this.secretChest && !this.secretChest.opened && Math.abs(p.x - this.secretChest.x) < 65 && Math.abs(p.y - this.secretChest.y) < 65) {
+        this.secretChest.opened = true;
+        this.secretFound = true;
+        SaveSystem.data.coins += 25;
+        SaveSystem.addXP(30);
+        AudioEngine.sfx('victory');
+        this.updateHud();
+        showToast('💎 Baú Secreto encontrado! +25 Moedas!');
+      }
+    },
+
+    overlap(a, b) {
+      return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+    },
+
+    completeStage() {
+      const stars = 1 + (!this.usedHint ? 1 : 0) + (this.secretFound || this.stage.isBoss ? 1 : 0);
+      const prev = SaveSystem.data.completedStages[this.stage.id]?.stars || 0;
+      SaveSystem.data.completedStages[this.stage.id] = { stars: Math.max(prev, stars) };
+
+      if (this.stage.isBoss && SaveSystem.data.unlockedWorlds <= this.world.id && this.world.id < 6) {
+        SaveSystem.data.unlockedWorlds = this.world.id + 1;
+      }
+      if (this.stage.isBoss) {
+        SaveSystem.data.fragments = Math.min(6, Math.max(SaveSystem.data.fragments, this.world.id));
+      }
+      SaveSystem.data.coins += 20;
+      SaveSystem.addXP(50);
+      SaveSystem.save();
+      AudioEngine.sfx('victory');
+
+      if (this.stage.isFinalBoss) {
+        playEndingCutscene(() => UI.openMap());
+      } else {
+        UI.showModal(`
+          <h3 class="font-title font-bold text-3xl text-amber-400 mb-2">🎉 Fase Concluída!</h3>
+          <p class="text-slate-200 mb-3">${this.stage.name}</p>
+          <div class="text-3xl mb-4">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
+          <p class="text-sm text-emerald-300 mb-5">+20 Moedas • +50 XP</p>
+          <button id="btnStageNextMap" class="btn-game btn-gold font-bold px-6 py-2.5 rounded-xl w-full">🗺 Voltar ao Mapa</button>
+        `);
+        $('btnStageNextMap').addEventListener('click', () => {
+          UI.closeModal();
+          UI.openMap();
+        });
+      }
+    },
+
+    update(dt) {
+      if (DialogueManager.active || !$('codeModal').classList.contains('hidden')) return;
+      const p = this.player;
+      if (!p) return;
+
+      // Atualiza plataformas móveis
+      this.movingPlatforms.forEach((mp) => {
+        mp.y = mp.baseY + Math.sin(GameApp.time * mp.speed) * mp.range;
+      });
+
+      // Corrida com SHIFT (esquerdo ou direito)
+      const wantSprint = !!(keys['ShiftLeft'] || keys['ShiftRight']);
+      const movingLeft = !!(keys['ArrowLeft'] || keys['KeyA']);
+      const movingRight = !!(keys['ArrowRight'] || keys['KeyD']);
+      const isMoving = movingLeft || movingRight;
+      p.sprinting = wantSprint && isMoving;
+      $('hudSprintBadge').classList.toggle('hidden', !p.sprinting);
+
+      const speed = p.sprinting ? 7.1 : 4.2;
+      if (movingLeft) { p.vx = -speed; p.dir = -1; p.animTime += dt * (p.sprinting ? 18 : 10); }
+      else if (movingRight) { p.vx = speed; p.dir = 1; p.animTime += dt * (p.sprinting ? 18 : 10); }
+      else { p.vx *= 0.72; }
+
+      // Som de passos e poeira/rastro ao correr
+      if (p.grounded && isMoving) {
+        p.stepTimer -= dt;
+        if (p.stepTimer <= 0) {
+          p.stepTimer = p.sprinting ? 0.16 : 0.28;
+          AudioEngine.sfx(p.sprinting ? 'sprintStep' : 'step');
+          if (p.sprinting && !SaveSystem.data.settings.reducedMotion) {
+            this.spawnParticles(p.x + p.w / 2, p.y + p.h, '#fde047', 3);
+            this.afterimages.push({ x: p.x, y: p.y, dir: p.dir, life: 0.16 });
+          }
+        }
+      }
+
+      if ((keys['Space'] || keys['ArrowUp'] || keys['KeyW']) && p.grounded) {
+        p.vy = p.sprinting ? -13.6 : -12.6;
+        p.grounded = false;
+        AudioEngine.sfx('jump');
+      }
+
+      p.vy += 0.58;
+      p.x += p.vx;
+      p.x = Math.max(0, Math.min(this.levelWidth - p.w, p.x));
+      p.y += p.vy;
+      p.grounded = false;
+
+      // Colisões com plataformas fixas, móveis e pontes reconstruídas
+      const activePlats = [
+        ...this.platforms,
+        ...this.movingPlatforms,
+        ...this.bridgePlatforms.filter(b => b.active)
+      ];
+      for (const pl of activePlats) {
+        if (p.x + p.w > pl.x && p.x < pl.x + pl.w) {
+          if (p.vy >= 0 && p.y + p.h <= pl.y + 20 && p.y + p.h + p.vy >= pl.y) {
+            p.y = pl.y - p.h;
+            p.vy = 0;
+            p.grounded = true;
+          }
+        }
+      }
+
+      // Interação com Caixas Surpresa "?" ao pular nelas (por cima ou por baixo)
+      this.crates.forEach((c) => {
+        if (!c.broken && this.overlap(p, c)) {
+          this.breakCrate(c);
+          if (p.vy > 0) p.vy = -8;
+        }
+      });
+
+      if (p.y > H + 80) {
+        this.hurtPlayer(1);
+        p.x = 120; p.y = H - 180; p.vy = 0;
+      }
+
+      if (p.attackTimer > 0) p.attackTimer -= dt;
+      if (p.invuln > 0) p.invuln -= dt;
+
+      // Coletar moedas
+      this.coins.forEach((c) => {
+        if (!c.collected && this.overlap(p, { x: c.x - 10, y: c.y - 10, w: 20, h: 20 })) {
+          c.collected = true;
+          SaveSystem.data.coins += 2;
+          SaveSystem.save();
+          AudioEngine.sfx('coin');
+          this.updateHud();
+        }
+      });
+
+      // Animal do vilarejo caminhando
+      if (this.villageAnimal) {
+        const va = this.villageAnimal;
+        va.x += va.vx;
+        if (va.x < va.minX || va.x > va.maxX) va.vx *= -1;
+      }
+
+      // Inimigos
+      this.enemies.forEach((en) => {
+        if (!en.alive) return;
+        en.x += en.vx;
+        if (en.x < en.minX || en.x > en.maxX) en.vx *= -1;
+        if (this.overlap(p, en)) this.hurtPlayer(1);
+      });
+
+      // Chefe
+      if (this.boss && this.boss.alive) {
+        const b = this.boss;
+        b.x += b.vx;
+        if (b.x < 520 || b.x > 1180) b.vx *= -1;
+        if (b.hurtTimer > 0) b.hurtTimer -= dt;
+        b.shootTimer -= dt;
+        if (b.shootTimer <= 0) {
+          b.shootTimer = this.stage.isFinalBoss ? 1.3 : 1.9;
+          this.projectiles.push({
+            x: b.x, y: b.y + 30, vx: p.x < b.x ? -5.2 : 5.2, w: 14, h: 14
+          });
+        }
+        if (this.overlap(p, b)) this.hurtPlayer(1);
+      }
+
+      // Projéteis
+      for (let i = this.projectiles.length - 1; i >= 0; i--) {
+        const pr = this.projectiles[i];
+        pr.x += pr.vx;
+        if (this.overlap(p, pr)) {
+          this.hurtPlayer(1);
+          this.projectiles.splice(i, 1);
+        } else if (pr.x < 0 || pr.x > this.levelWidth) {
+          this.projectiles.splice(i, 1);
+        }
+      }
+
+      // Portal de saída
+      if (this.portal.open && this.overlap(p, this.portal)) {
+        this.portal.open = false;
+        this.completeStage();
+      }
+
+      // Prompt de interação
+      let promptLabel = null;
+      if (this.terminal && !this.terminal.restored && Math.abs(p.x - this.terminal.x) < 70) promptLabel = 'Abrir Terminal Front-end';
+      else if (this.tutorialSigns.some(s => Math.abs(p.x - s.x) < 60 && Math.abs(p.y - s.y) < 70)) promptLabel = 'Ler Placa Tutorial';
+      else if (this.npcEntity && Math.abs(p.x - this.npcEntity.x) < 75) promptLabel = 'Conversar';
+      else if (this.easterSign && Math.abs(p.x - this.easterSign.x) < 60 && Math.abs(p.y - this.easterSign.y) < 70) promptLabel = 'Ler Placa';
+      else if (this.secretChest && !this.secretChest.opened && Math.abs(p.x - this.secretChest.x) < 65 && Math.abs(p.y - this.secretChest.y) < 65) promptLabel = 'Abrir Baú Secreto';
+
+      if (promptLabel) {
+        $('interactLabel').textContent = promptLabel;
+        $('interactPrompt').classList.remove('hidden');
+      } else {
+        $('interactPrompt').classList.add('hidden');
+      }
+
+      // Partículas e rastros
+      for (let i = this.particles.length - 1; i >= 0; i--) {
+        const pt = this.particles[i];
+        pt.x += pt.vx; pt.y += pt.vy; pt.vy += 0.2; pt.life -= dt;
+        if (pt.life <= 0) this.particles.splice(i, 1);
+      }
+      for (let i = this.afterimages.length - 1; i >= 0; i--) {
+        this.afterimages[i].life -= dt;
+        if (this.afterimages[i].life <= 0) this.afterimages.splice(i, 1);
+      }
+
+      const targetCam = Math.max(0, Math.min(this.levelWidth - W, p.x - W * 0.35));
+      this.camX += (targetCam - this.camX) * 0.1;
+    },
+
+    hurtPlayer(dmg) {
+      const p = this.player;
+      if (p.invuln > 0) return;
+      p.hp -= dmg;
+      p.invuln = 1.1;
+      AudioEngine.sfx('hurt');
+      this.updateHud();
+      if (p.hp <= 0) {
+        showToast('💔 Sarunai foi derrotado! Reiniciando fase...');
+        this.loadStage(this.world, this.stage);
+      }
+    },
+
+    render(t) {
+      const w = this.world;
+      ctx.save();
+      if (this.stage.grayscaleUntilSolved && !this.solved) {
+        ctx.filter = 'grayscale(95%)';
+      }
+
+      const grad = ctx.createLinearGradient(0, 0, 0, H);
+      grad.addColorStop(0, w.sky[0]);
+      grad.addColorStop(1, w.sky[1]);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Parallax por mundo
+      const px1 = -(this.camX * 0.2) % 400;
+      ctx.fillStyle = 'rgba(255,255,255,0.12)';
+      for (let x = px1 - 400; x < W + 400; x += 260) {
+        if (w.id === 1) {
+          ctx.beginPath(); ctx.moveTo(x, H - 95); ctx.lineTo(x + 130, H - 285); ctx.lineTo(x + 260, H - 95); ctx.fill();
+        } else if (w.id === 2) {
+          ctx.fillRect(x + 40, H - 295, 60, 200);
+          ctx.fillRect(x + 30, H - 315, 80, 24);
+        } else if (w.id === 3 || w.id === 5) {
+          ctx.fillRect(x + 20, H - 325, 80, 230);
+          ctx.fillRect(x + 120, H - 255, 70, 160);
+        } else {
+          ctx.beginPath(); ctx.arc(x + 100, H - 245 + Math.sin(t + x) * 15, 45, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      ctx.translate(-this.camX, 0);
+
+      // Plataformas fixas e móveis
+      [...this.platforms, ...this.movingPlatforms].forEach((pl) => {
+        ctx.fillStyle = pl.type === 'ground' ? w.dirtColor : '#334155';
+        ctx.fillRect(pl.x, pl.y, pl.w, pl.h);
+        ctx.fillStyle = w.groundColor;
+        ctx.fillRect(pl.x, pl.y, pl.w, 12);
+      });
+
+      // Pontes reconstruíveis
+      this.bridgePlatforms.forEach((bp) => {
+        if (bp.active) {
+          ctx.fillStyle = '#22c55e';
+          ctx.fillRect(bp.x, bp.y, bp.w, bp.h);
+          ctx.strokeStyle = '#bbf7d0';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(bp.x, bp.y, bp.w, bp.h);
+        } else {
+          ctx.strokeStyle = 'rgba(244, 63, 94, 0.6)';
+          ctx.setLineDash([6, 6]);
+          ctx.strokeRect(bp.x, bp.y, bp.w, bp.h);
+          ctx.setLineDash([]);
+        }
+      });
+
+      // Terminal Corrompido / Restaurado
+      if (this.terminal) {
+        const tm = this.terminal;
+        ctx.fillStyle = tm.restored ? '#16a34a' : '#7e22ce';
+        ctx.fillRect(tm.x, tm.y, tm.w, tm.h);
+        ctx.fillStyle = tm.restored ? '#86efac' : '#f43f5e';
+        ctx.fillRect(tm.x + 6, tm.y + 8, tm.w - 12, 22);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 12px monospace';
+        ctx.fillText(tm.restored ? 'OK' : '</>', tm.x + 10, tm.y + 24);
+      }
+
+      // Placas Tutoriais
+      this.tutorialSigns.forEach((s) => {
+        ctx.fillStyle = '#78350f'; ctx.fillRect(s.x + 14, s.y + 20, 6, 22);
+        ctx.fillStyle = '#38bdf8'; ctx.fillRect(s.x, s.y, s.w, 22);
+        ctx.fillStyle = '#0f172a'; ctx.font = 'bold 11px sans-serif'; ctx.fillText('DICA', s.x + 4, s.y + 15);
+      });
+
+      // Placa Easter Egg
+      if (this.easterSign) {
+        const s = this.easterSign;
+        ctx.fillStyle = '#78350f'; ctx.fillRect(s.x + 14, s.y + 20, 6, 20);
+        ctx.fillStyle = '#fde68a'; ctx.fillRect(s.x, s.y, s.w, 22);
+        ctx.fillStyle = '#78350f'; ctx.font = 'bold 10px sans-serif'; ctx.fillText('INFO', s.x + 4, s.y + 15);
+      }
+
+      // Baú secreto
+      if (this.secretChest) {
+        const ch = this.secretChest;
+        ctx.fillStyle = ch.opened ? '#475569' : '#d97706';
+        ctx.fillRect(ch.x, ch.y, ch.w, ch.h);
+        ctx.fillStyle = '#fde047';
+        ctx.fillRect(ch.x, ch.y + 12, ch.w, 6);
+      }
+
+      // Caixas Surpresa "?"
+      this.crates.forEach((c) => {
+        if (c.broken) return;
+        ctx.fillStyle = '#b45309'; ctx.fillRect(c.x, c.y, c.w, c.h);
+        ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 2; ctx.strokeRect(c.x + 2, c.y + 2, c.w - 4, c.h - 4);
+        ctx.fillStyle = '#fef08a'; ctx.font = 'bold 16px monospace'; ctx.fillText('?', c.x + 13, c.y + 24);
+      });
+
+      // Moedas
+      this.coins.forEach((c) => {
+        if (c.collected) return;
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath(); ctx.arc(c.x, c.y + Math.sin(t * 5 + c.x) * 4, 9, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath(); ctx.arc(c.x - 2, c.y - 2 + Math.sin(t * 5 + c.x) * 4, 3, 0, Math.PI * 2); ctx.fill();
+      });
+
+      // Animal do Vilarejo
+      if (this.villageAnimal) {
+        const va = this.villageAnimal;
+        const asp = SpriteEngine.getNPC(va.type);
+        ctx.save();
+        ctx.translate(va.x + asp.width / 2, va.y + 30 - asp.height / 2);
+        ctx.scale(va.vx >= 0 ? 1 : -1, 1);
+        ctx.drawImage(asp, -asp.width / 2, -asp.height / 2);
+        ctx.restore();
+      }
+
+      // NPC Mentor/Aliado
+      if (this.npcEntity) {
+        const n = this.npcEntity;
+        let sp = SpriteEngine.getNPC('rabbit');
+        if (n.type === 'eduard') sp = SpriteEngine.getEduard();
+        else if (n.type === 'willan') sp = SpriteEngine.getWillanAndTiko();
+        else if (n.type === 'tux') sp = SpriteEngine.getTux();
+        else if (n.type === 'jaguax') sp = SpriteEngine.getJaguax();
+        ctx.drawImage(sp, n.x, n.y + 48 - sp.height, sp.width, sp.height);
+      }
+
+      // Inimigos
+      const bugSp = SpriteEngine.getBugEnemy();
+      this.enemies.forEach((en) => {
+        if (!en.alive) return;
+        ctx.drawImage(bugSp, en.x, en.y, en.w, en.h);
+      });
+
+      // Chefe
+      if (this.boss && this.boss.alive) {
+        const b = this.boss;
+        const bsp = this.stage.isJaguax ? SpriteEngine.getJaguax() : SpriteEngine.getGlitch();
+        ctx.drawImage(bsp, b.x, b.y, b.w, b.h);
+        if (b.shielded) {
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(b.x + b.w / 2, b.y + b.h / 2, 48, 0, Math.PI * 2); ctx.stroke();
+        }
+      }
+
+      // Projéteis
+      ctx.fillStyle = '#f43f5e';
+      this.projectiles.forEach((pr) => {
+        ctx.beginPath(); ctx.arc(pr.x + 7, pr.y + 7, 7, 0, Math.PI * 2); ctx.fill();
+      });
+
+      // Portal de saída
+      const pt = this.portal;
+      ctx.fillStyle = pt.open ? 'rgba(56, 189, 248, 0.85)' : 'rgba(100, 116, 139, 0.45)';
+      ctx.beginPath(); ctx.ellipse(pt.x + pt.w / 2, pt.y + pt.h / 2, 26, 42, 0, 0, Math.PI * 2); ctx.fill();
+      if (pt.open) {
+        ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.ellipse(pt.x + pt.w / 2, pt.y + pt.h / 2, 18 + Math.sin(t * 6) * 4, 34, 0, 0, Math.PI * 2); ctx.stroke();
+      }
+
+      // Rastro de corrida (Afterimages)
+      const p = this.player;
+      if (p) {
+        const sprintSp = SpriteEngine.getSarunai('sprint', SaveSystem.data.equippedSkin);
+        this.afterimages.forEach((ai) => {
+          ctx.save();
+          ctx.globalAlpha = ai.life * 2.5;
+          ctx.translate(ai.x + p.w / 2, ai.y + p.h / 2);
+          ctx.scale(ai.dir, 1);
+          ctx.drawImage(sprintSp, -sprintSp.width / 2, -sprintSp.height / 2 - 2);
+          ctx.restore();
+        });
+
+        // Sarunai (Jogador)
+        if (p.invuln <= 0 || Math.floor(t * 16) % 2 === 0) {
+          const state = p.attackTimer > 0 ? 'attack' : (p.sprinting ? 'sprint' : (Math.abs(p.vx) > 0.6 ? 'run' : 'idle'));
+          const sp = SpriteEngine.getSarunai(state, SaveSystem.data.equippedSkin);
+          ctx.save();
+          ctx.translate(p.x + p.w / 2, p.y + p.h / 2);
+          ctx.scale(p.dir, 1);
+          ctx.drawImage(sp, -sp.width / 2, -sp.height / 2 - 2);
+          ctx.restore();
+        }
+      }
+
+      // Partículas
+      this.particles.forEach((par) => {
+        ctx.fillStyle = par.color;
+        ctx.fillRect(par.x, par.y, 5, 5);
+      });
+
+      ctx.restore();
+    }
+  };
+
+  // ==================== 10. UI CONTROLLER ====================
+  const UI = {
+    refreshTitleButtons() {
+      $('btnContinue').disabled = !SaveSystem.hasSave();
+    },
+    showModal(html) {
+      $('genericModalBox').innerHTML = html;
+      $('genericModal').classList.remove('hidden');
+      $('genericModal').classList.add('flex');
+    },
+    closeModal() {
+      $('genericModal').classList.add('hidden');
+      $('genericModal').classList.remove('flex');
+    },
+    openControls() {
+      this.showModal(`
+        <h3 class="font-title font-bold text-2xl sm:text-3xl text-cyan-300 mb-3">🎮 Guia de Controles &amp; Mecânicas</h3>
+        <div class="text-left space-y-3 text-xs sm:text-sm text-slate-200 mb-5">
+          <div class="p-3 rounded-2xl bg-slate-800/90 border border-slate-700">
+            <h4 class="font-bold text-amber-300 mb-2">⌨️ Teclado (Computador)</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div><span class="keycap">A</span> / <span class="keycap">D</span> ou <span class="keycap">◀</span>/<span class="keycap">▶</span> Mover</div>
+              <div><span class="keycap">SHIFT</span> (segurar) <strong>Correr rápido</strong></div>
+              <div><span class="keycap">ESPAÇO</span> ou <span class="keycap">W</span> Pular</div>
+              <div><span class="keycap">J</span> Atacar com a Espada</div>
+              <div><span class="keycap">E</span> Interagir / Abrir Terminal</div>
+              <div><span class="keycap">M</span> Mapa • <span class="keycap">I</span> Codex &amp; Loja</div>
+              <div><span class="keycap">H</span> Abrir/Fechar este Guia</div>
+              <div><span class="keycap">ESC</span> Pausar Jogo</div>
+            </div>
+          </div>
+          <div class="p-3 rounded-2xl bg-slate-800/90 border border-slate-700">
+            <h4 class="font-bold text-emerald-300 mb-1">📱 Celular / Tablet</h4>
+            <p class="text-slate-300">Use os botões virtuais na tela: <strong>◀ ▶</strong> para mover, <strong>⚡ CORRER</strong> para velocidade extra, <strong>▲</strong> para pular, <strong>⚔</strong> para espada e <strong>E</strong> para interagir.</p>
+          </div>
+          <div class="p-3 rounded-2xl bg-amber-950/40 border border-amber-500/40">
+            <h4 class="font-bold text-amber-300 mb-1">📦 O que são as Caixas com "?"</h4>
+            <p class="text-slate-200">São <strong>Caixas Surpresa</strong>! Quebre-as usando a espada (<span class="keycap">J</span>) ou pulando nelas para coletar <strong>+5 Moedas</strong> e <strong>+10 XP</strong>.</p>
+          </div>
+        </div>
+        <button id="btnCloseControls" class="btn-game btn-cyan font-bold px-6 py-2.5 rounded-xl w-full">Entendi, Vamos Jogar!</button>
+      `);
+      $('btnCloseControls').addEventListener('click', () => this.closeModal());
+    },
+    openMap() {
+      $('mapFragments').textContent = SaveSystem.data.fragments;
+      const totalStars = Object.values(SaveSystem.data.completedStages).reduce((a, b) => a + (b.stars || 0), 0);
+      $('mapStars').textContent = totalStars;
+
+      const grid = $('mapGrid');
+      grid.innerHTML = '';
+      WORLDS.forEach((w) => {
+        const unlocked = w.id <= SaveSystem.data.unlockedWorlds;
+        const card = document.createElement('div');
+        card.className = `rounded-2xl p-4 border-2 ${unlocked ? 'bg-slate-800/90 border-sky-400/50' : 'bg-slate-900/60 border-slate-700 opacity-60'}`;
+        let stagesHtml = '';
+        w.stages.forEach((st) => {
+          const done = SaveSystem.data.completedStages[st.id];
+          const starsTxt = done ? '★'.repeat(done.stars) + '☆'.repeat(3 - done.stars) : '☆☆☆';
+          stagesHtml += `
+            <button data-world="${w.id}" data-stage="${st.id}" ${!unlocked ? 'disabled' : ''}
+              class="stage-btn w-full mt-2 px-3 py-2 rounded-xl flex justify-between items-center text-left text-xs sm:text-sm font-bold transition
+              ${unlocked ? 'bg-slate-900 hover:bg-sky-900/60 border border-slate-700 text-white' : 'bg-slate-950 text-slate-500 cursor-not-allowed'}">
+              <span>${st.isBoss ? '👑 ' : '▶ '}${st.name}</span>
+              <span class="text-amber-400">${starsTxt}</span>
+            </button>
+          `;
+        });
+        card.innerHTML = `
+          <div class="flex justify-between items-start">
+            <div>
+              <h3 class="font-title font-bold text-lg text-amber-300">${w.name}</h3>
+              <p class="text-xs text-sky-300">${w.theme}</p>
+            </div>
+            <span class="text-lg">${unlocked ? '🔓' : '🔒'}</span>
+          </div>
+          <div class="mt-2">${stagesHtml}</div>
+        `;
+        grid.appendChild(card);
+      });
+
+      grid.querySelectorAll('.stage-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const wid = Number(btn.dataset.world);
+          const sid = btn.dataset.stage;
+          const worldObj = WORLDS.find(x => x.id === wid);
+          const stageObj = worldObj.stages.find(x => x.id === sid);
+          $('mapModal').classList.add('hidden');
+          $('mapModal').classList.remove('flex');
+          Platformer.loadStage(worldObj, stageObj);
+        });
+      });
+
+      $('mapModal').classList.remove('hidden');
+      $('mapModal').classList.add('flex');
+    },
+
+    openHub(tab = 'codex') {
+      $('hubModal').classList.remove('hidden');
+      $('hubModal').classList.add('flex');
+      this.renderHubTab(tab);
+    },
+
+    renderHubTab(tab) {
+      ['hubTabCodex', 'hubTabShop', 'hubTabAchievements'].forEach(id => {
+        $(id).className = 'px-4 py-2 rounded-xl font-bold text-sm bg-slate-800 text-slate-300 hover:text-white';
+      });
+      const cont = $('hubContent');
+      if (tab === 'codex') {
+        $('hubTabCodex').className = 'px-4 py-2 rounded-xl font-bold text-sm bg-sky-600 text-white';
+        cont.innerHTML = CODEX_DATA.map((c) => {
+          const unlocked = SaveSystem.data.unlockedCodex.includes(c.id);
+          return `
+            <div class="mb-4 p-4 rounded-2xl border ${unlocked ? 'bg-slate-800/80 border-sky-500/40' : 'bg-slate-900/50 border-slate-800 opacity-50'}">
+              <div class="flex justify-between items-center mb-1">
+                <h4 class="font-title font-bold text-lg text-amber-300">${unlocked ? '📘 ' : '🔒 '}${c.title}</h4>
+                <span class="text-xs text-sky-300 font-bold">${c.category}</span>
+              </div>
+              ${unlocked ? `
+                <p class="text-sm text-slate-200 mb-2">${c.explanation}</p>
+                <p class="text-xs text-emerald-300 mb-2"><strong>Para que serve:</strong> ${c.usage}</p>
+                <pre class="bg-slate-950 p-3 rounded-xl text-xs font-code text-sky-300 overflow-x-auto mb-2">${c.example.replace(/</g, '&lt;')}</pre>
+                <p class="text-xs text-rose-300"><strong>Erros comuns:</strong> ${c.mistakes}</p>
+              ` : '<p class="text-xs text-slate-400">Avance na campanha para desbloquear este conceito no Codex.</p>'}
+            </div>
+          `;
+        }).join('');
+      } else if (tab === 'shop') {
+        $('hubTabShop').className = 'px-4 py-2 rounded-xl font-bold text-sm bg-purple-600 text-white';
+        cont.innerHTML = `
+          <div class="mb-4 flex justify-between items-center bg-slate-800/80 p-3 rounded-xl">
+            <span class="text-sm text-slate-200">Personalize Sarunai com cosméticos (conhecimento só se conquista jogando!).</span>
+            <span class="font-bold text-amber-300">🪙 ${SaveSystem.data.coins} Moedas</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            ${SHOP_ITEMS.map((item) => {
+              const owned = SaveSystem.data.ownedSkins.includes(item.id);
+              const equipped = SaveSystem.data.equippedSkin === item.id;
+              return `
+                <div class="p-4 rounded-2xl bg-slate-800/80 border border-slate-700 flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center gap-2 mb-1">
+                      <span class="w-4 h-4 rounded-full inline-block" style="background:${item.color}"></span>
+                      <h4 class="font-title font-bold text-amber-300">${item.name}</h4>
+                    </div>
+                    <p class="text-xs text-slate-300 mb-3">${item.desc}</p>
+                  </div>
+                  <button data-skin="${item.id}" class="shop-btn btn-game ${equipped ? 'btn-green' : 'btn-gold'} text-xs font-bold py-2 rounded-xl">
+                    ${equipped ? '✔ Equipado' : (owned ? 'Equipar' : `Comprar (🪙 ${item.price})`)}
+                  </button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+        cont.querySelectorAll('.shop-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.skin;
+            const item = SHOP_ITEMS.find(x => x.id === id);
+            if (SaveSystem.data.ownedSkins.includes(id)) {
+              SaveSystem.data.equippedSkin = id;
+              SaveSystem.save();
+              showToast(`✨ Visual "${item.name}" equipado!`);
+            } else if (SaveSystem.data.coins >= item.price) {
+              SaveSystem.data.coins -= item.price;
+              SaveSystem.data.ownedSkins.push(id);
+              SaveSystem.data.equippedSkin = id;
+              SaveSystem.save();
+              AudioEngine.sfx('victory');
+              showToast(`🛍 Você comprou "${item.name}"!`);
+            } else {
+              AudioEngine.sfx('error');
+              showToast('🪙 Moedas insuficientes! Quebre caixas e explore fases.');
+            }
+            this.renderHubTab('shop');
+            if (Platformer.player) Platformer.updateHud();
+          });
+        });
+      } else {
+        $('hubTabAchievements').className = 'px-4 py-2 rounded-xl font-bold text-sm bg-amber-600 text-white';
+        const list = [
+          { id: 'easter_hunter', title: 'Explorador de Easter Eggs', desc: 'Encontrou uma placa secreta em Devlândia.' },
+          { id: 'hero_devlandia', title: 'Salvador de Devlândia', desc: 'Derrotou Glitch e restaurou o Núcleo Front-end.' }
+        ];
+        cont.innerHTML = list.map((a) => {
+          const has = SaveSystem.data.achievements.includes(a.id);
+          return `
+            <div class="mb-3 p-4 rounded-2xl border ${has ? 'bg-amber-950/30 border-amber-400/50' : 'bg-slate-900/60 border-slate-800 opacity-50'}">
+              <h4 class="font-bold text-amber-300">${has ? '🏆 ' : '🔒 '}${a.title}</h4>
+              <p class="text-xs text-slate-300">${a.desc}</p>
+            </div>
+          `;
+        }).join('');
+      }
+    },
+
+    openSettings() {
+      const s = SaveSystem.data.settings;
+      this.showModal(`
+        <h3 class="font-title font-bold text-2xl text-amber-400 mb-4">⚙ Configurações</h3>
+        <div class="text-left space-y-4 mb-6">
+          <div>
+            <label class="text-xs font-bold text-slate-300 flex justify-between"><span>🎵 Volume da Música</span><span id="lblMusic">${Math.round(s.musicVol * 100)}%</span></label>
+            <input id="rngMusic" type="range" min="0" max="1" step="0.05" value="${s.musicVol}" class="w-full accent-amber-400">
+          </div>
+          <div>
+            <label class="text-xs font-bold text-slate-300 flex justify-between"><span>🔊 Volume dos Efeitos</span><span id="lblSfx">${Math.round(s.sfxVol * 100)}%</span></label>
+            <input id="rngSfx" type="range" min="0" max="1" step="0.05" value="${s.sfxVol}" class="w-full accent-sky-400">
+          </div>
+          <label class="flex items-center gap-2 text-sm text-slate-200 cursor-pointer">
+            <input id="chkReduced" type="checkbox" ${s.reducedMotion ? 'checked' : ''} class="w-4 h-4 accent-emerald-400">
+            Reduzir efeitos visuais e partículas
+          </label>
+          <button id="btnToggleFullscreen" class="btn-game btn-cyan text-xs font-bold py-2 px-4 rounded-xl w-full">⛶ Alternar Tela Cheia</button>
+        </div>
+        <button id="btnSaveSettings" class="btn-game btn-green font-bold px-6 py-2 rounded-xl w-full">Salvar e Fechar</button>
+      `);
+      $('rngMusic').addEventListener('input', (e) => {
+        SaveSystem.data.settings.musicVol = parseFloat(e.target.value);
+        $('lblMusic').textContent = Math.round(e.target.value * 100) + '%';
+      });
+      $('rngSfx').addEventListener('input', (e) => {
+        SaveSystem.data.settings.sfxVol = parseFloat(e.target.value);
+        $('lblSfx').textContent = Math.round(e.target.value * 100) + '%';
+      });
+      $('chkReduced').addEventListener('change', (e) => {
+        SaveSystem.data.settings.reducedMotion = e.target.checked;
+      });
+      $('btnToggleFullscreen').addEventListener('click', () => {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+        else document.exitFullscreen?.().catch(() => {});
+      });
+      $('btnSaveSettings').addEventListener('click', () => {
+        SaveSystem.save();
+        this.closeModal();
+      });
+    },
+
+    openPause() {
+      this.showModal(`
+        <h3 class="font-title font-bold text-2xl text-amber-400 mb-4">⏸ Jogo Pausado</h3>
+        <div class="flex flex-col gap-2.5">
+          <button id="btnResume" class="btn-game btn-green font-bold py-2.5 rounded-xl">▶ Continuar</button>
+          <button id="btnPauseControls" class="btn-game btn-cyan font-bold py-2.5 rounded-xl">🎮 Guia de Controles</button>
+          <button id="btnRestartStage" class="btn-game btn-gold font-bold py-2.5 rounded-xl">↺ Reiniciar Fase</button>
+          <button id="btnPauseSettings" class="btn-game font-bold py-2.5 rounded-xl">⚙ Configurações</button>
+          <button id="btnBackTitle" class="btn-game btn-red font-bold py-2.5 rounded-xl">🏠 Menu Principal</button>
+        </div>
+      `);
+      $('btnResume').addEventListener('click', () => this.closeModal());
+      $('btnPauseControls').addEventListener('click', () => this.openControls());
+      $('btnRestartStage').addEventListener('click', () => {
+        this.closeModal();
+        Platformer.loadStage(Platformer.world, Platformer.stage);
+      });
+      $('btnPauseSettings').addEventListener('click', () => this.openSettings());
+      $('btnBackTitle').addEventListener('click', () => {
+        this.closeModal();
+        GameApp.mode = 'title';
+        $('hudOverlay').classList.add('hidden');
+        $('desktopShortcutBar').classList.add('hidden');
+        $('mobileControls').classList.add('hidden');
+        $('titleOverlay').classList.remove('hidden');
+        this.refreshTitleButtons();
+        AudioEngine.playMusic('title');
+      });
+    }
+  };
+
+  // Botões da Tela Inicial e HUD
+  $('btnNewGame').addEventListener('click', () => {
+    AudioEngine.init();
+    if (SaveSystem.hasSave()) {
+      UI.showModal(`
+        <h3 class="font-title font-bold text-2xl text-amber-400 mb-2">Iniciar Novo Jogo?</h3>
+        <p class="text-sm text-slate-300 mb-5">Já existe um progresso salvo. Deseja apagar e começar uma nova aventura em Devlândia?</p>
+        <div class="flex gap-3">
+          <button id="btnCancelNew" class="btn-game flex-1 py-2 rounded-xl font-bold">Cancelar</button>
+          <button id="btnConfirmNew" class="btn-game btn-red flex-1 py-2 rounded-xl font-bold">Sim, Reiniciar</button>
+        </div>
+      `);
+      $('btnCancelNew').addEventListener('click', () => UI.closeModal());
+      $('btnConfirmNew').addEventListener('click', () => {
+        UI.closeModal();
+        SaveSystem.reset();
+        $('titleOverlay').classList.add('hidden');
+        playIntroCutscene(() => UI.openMap());
+      });
+    } else {
+      SaveSystem.reset();
+      $('titleOverlay').classList.add('hidden');
+      playIntroCutscene(() => UI.openMap());
+    }
+  });
+
+  $('btnContinue').addEventListener('click', () => {
+    AudioEngine.init();
+    $('titleOverlay').classList.add('hidden');
+    UI.openMap();
+  });
+
+  $('btnTitleControls').addEventListener('click', () => UI.openControls());
+  $('btnTitleSettings').addEventListener('click', () => UI.openSettings());
+  $('btnCredits').addEventListener('click', () => {
+    UI.showModal(`
+      <h3 class="font-title font-bold text-2xl text-amber-400 mb-3">★ Créditos</h3>
+      <p class="text-sm text-slate-200 mb-2"><strong>SARUNAI: The Front-end Adventure</strong></p>
+      <p class="text-xs text-slate-300 leading-relaxed mb-4">
+        Uma aventura original de plataforma 2D para ensinar HTML, CSS, Flexbox, Grid, Responsividade, Animações, Bootstrap e Tailwind.<br><br>
+        Personagens: Sarunai (Saruê), Eduard Farella (Raposa Mentora), Willan Belar (Castor Inventor) &amp; Tiko (Tartaruga inseparável), Tux, Jaguax e Glitch.
+      </p>
+      <button id="btnCloseCreds" class="btn-game btn-purple font-bold px-6 py-2 rounded-xl w-full">Fechar</button>
+    `);
+    $('btnCloseCreds').addEventListener('click', () => UI.closeModal());
+  });
+
+  $('btnHudControls').addEventListener('click', () => UI.openControls());
+  $('btnHudMap').addEventListener('click', () => UI.openMap());
+  $('btnHudCodex').addEventListener('click', () => UI.openHub('codex'));
+  $('btnHudPause').addEventListener('click', () => UI.openPause());
+  $('btnMapShop').addEventListener('click', () => UI.openHub('shop'));
+  $('btnCloseMap').addEventListener('click', () => {
+    $('mapModal').classList.add('hidden');
+    $('mapModal').classList.remove('flex');
+    if (GameApp.mode !== 'play') {
+      GameApp.mode = 'title';
+      $('titleOverlay').classList.remove('hidden');
+      UI.refreshTitleButtons();
+    }
+  });
+  $('btnCloseHub').addEventListener('click', () => {
+    $('hubModal').classList.add('hidden');
+    $('hubModal').classList.remove('flex');
+  });
+  $('hubTabCodex').addEventListener('click', () => UI.renderHubTab('codex'));
+  $('hubTabShop').addEventListener('click', () => UI.renderHubTab('shop'));
+  $('hubTabAchievements').addEventListener('click', () => UI.renderHubTab('achievements'));
+
+  // ==================== 11. LOOP PRINCIPAL ====================
+  let lastTime = 0;
+  function gameLoop(ts) {
+    const dt = Math.min(0.05, (ts - lastTime) / 1000 || 0.016);
+    lastTime = ts;
+    GameApp.time += dt;
+
+    if (GameApp.mode === 'title') {
+      renderTitleScreen(GameApp.time);
+    } else if (GameApp.mode === 'cutscene') {
+      renderCutsceneBackdrop(GameApp.time);
+    } else if (GameApp.mode === 'play') {
+      Platformer.update(dt);
+      Platformer.render(GameApp.time);
+    }
+    requestAnimationFrame(gameLoop);
+  }
+
+  window.onload = function () {
+    UI.refreshTitleButtons();
+    requestAnimationFrame(gameLoop);
+  };
+})();
+</script>
+</body>
+</html>
