@@ -2458,15 +2458,19 @@
         const card = document.createElement('div');
         card.className = `rounded-2xl p-4 border-2 ${unlocked ? 'bg-slate-800/90 border-sky-400/50' : 'bg-slate-900/60 border-slate-700 opacity-60'}`;
         let stagesHtml = '';
-        w.stages.forEach((st) => {
+        w.stages.forEach((st, stageIndex) => {
           const done = SaveSystem.data.completedStages[st.id];
+          const previousStage = stageIndex === 0 ? null : w.stages[stageIndex - 1];
+          const stageUnlocked = unlocked && (stageIndex === 0 || !!SaveSystem.data.completedStages[previousStage.id]);
           const starsTxt = done ? '★'.repeat(done.stars) + '☆'.repeat(3 - done.stars) : '☆☆☆';
+          const statusIcon = done ? '✓' : (stageUnlocked ? (st.isBoss ? '👑' : '▶') : '🔒');
           stagesHtml += `
-            <button data-world="${w.id}" data-stage="${st.id}" ${!unlocked ? 'disabled' : ''}
+            <button data-world="${w.id}" data-stage="${st.id}" ${!stageUnlocked ? 'disabled' : ''}
+              title="${done ? 'Fase concluída — você pode rejogar' : (stageUnlocked ? 'Fase liberada' : 'Conclua a fase anterior para liberar esta')}"
               class="stage-btn w-full mt-2 px-3 py-2 rounded-xl flex justify-between items-center text-left text-xs sm:text-sm font-bold transition
-              ${unlocked ? 'bg-slate-900 hover:bg-sky-900/60 border border-slate-700 text-white' : 'bg-slate-950 text-slate-500 cursor-not-allowed'}">
-              <span>${st.isBoss ? '👑 ' : '▶ '}${st.name}</span>
-              <span class="text-amber-400">${starsTxt}</span>
+              ${stageUnlocked ? 'bg-slate-900 hover:bg-sky-900/60 border border-slate-700 text-white' : 'bg-slate-950/80 border border-slate-800 text-slate-500 cursor-not-allowed opacity-60'}">
+              <span>${statusIcon} ${st.name}${done ? ' <small class="text-emerald-300">(Concluída)</small>' : ''}</span>
+              <span class="flex items-center gap-2"><span class="text-amber-400">${starsTxt}</span>${!stageUnlocked ? '<span>🔒</span>' : ''}</span>
             </button>
           `;
         });
@@ -2488,7 +2492,15 @@
           const wid = Number(btn.dataset.world);
           const sid = btn.dataset.stage;
           const worldObj = WORLDS.find(x => x.id === wid);
-          const stageObj = worldObj.stages.find(x => x.id === sid);
+          if (!worldObj || wid > SaveSystem.data.unlockedWorlds) return;
+          const stageIndex = worldObj.stages.findIndex(x => x.id === sid);
+          const stageObj = worldObj.stages[stageIndex];
+          const previousStage = stageIndex <= 0 ? null : worldObj.stages[stageIndex - 1];
+          const stageUnlocked = stageIndex === 0 || !!SaveSystem.data.completedStages[previousStage.id];
+          if (!stageObj || !stageUnlocked) {
+            showToast('🔒 Conclua a fase anterior para liberar esta etapa!');
+            return;
+          }
           $('mapModal').classList.add('hidden');
           $('mapModal').classList.remove('flex');
           Platformer.loadStage(worldObj, stageObj);
