@@ -214,16 +214,6 @@
     </div>
   </div>
 
-  <!-- BARRA FIXA DE ATALHOS (DESKTOP) -->
-  <div id="desktopShortcutBar" class="fixed bottom-2 left-1/2 -translate-x-1/2 hidden md:flex items-center gap-3 glass-panel px-4 py-1.5 rounded-full text-xs text-slate-300 pointer-events-none z-20">
-    <span><span class="keycap">A</span>/<span class="keycap">D</span> Mover</span>
-    <span><span class="keycap">SHIFT</span> Correr</span>
-    <span><span class="keycap">ESPAÇO</span> Pular</span>
-    <span><span class="keycap">J</span> Espada</span>
-    <span><span class="keycap">E</span> Interagir</span>
-    <span><span class="keycap">H</span> Ajuda</span>
-  </div>
-
   <!-- PROMPT DE INTERAÇÃO FLUTUANTE -->
   <div id="interactPrompt" class="fixed bottom-28 md:bottom-14 left-1/2 -translate-x-1/2 hidden z-20 pointer-events-none">
     <div class="glass-panel border-amber-400/70 px-4 py-2 rounded-full text-sm font-bold text-amber-200 animate-bounce shadow-xl">
@@ -1805,7 +1795,6 @@
       $('titleOverlay').classList.add('hidden');
       $('hudOverlay').classList.remove('hidden');
       $('hudOverlay').classList.add('flex');
-      $('desktopShortcutBar').classList.remove('hidden');
       if ('ontouchstart' in window || window.innerWidth < 900) {
         $('mobileControls').classList.remove('hidden');
         $('mobileControls').classList.add('flex');
@@ -2161,7 +2150,7 @@
       else if (this.easterSign && Math.abs(p.x - this.easterSign.x) < 60 && Math.abs(p.y - this.easterSign.y) < 70) promptLabel = 'Ler Placa';
       else if (this.secretChest && !this.secretChest.opened && Math.abs(p.x - this.secretChest.x) < 65 && Math.abs(p.y - this.secretChest.y) < 65) promptLabel = 'Abrir Baú Secreto';
 
-      if (promptLabel) {
+      if (GameApp.mode === 'playing' && promptLabel) {
         $('interactLabel').textContent = promptLabel;
         $('interactPrompt').classList.remove('hidden');
       } else {
@@ -2674,7 +2663,6 @@
         this.closeModal();
         GameApp.mode = 'title';
         $('hudOverlay').classList.add('hidden');
-        $('desktopShortcutBar').classList.add('hidden');
         $('mobileControls').classList.add('hidden');
         $('interactPrompt').classList.add('hidden');
         $('interactLabel').textContent = 'Interagir';
